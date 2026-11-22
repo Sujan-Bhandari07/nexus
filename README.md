@@ -1,96 +1,143 @@
+<div align="center">
+
 # Nexus
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+**An AI-powered operating system for teams and organizations.**
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+![Status](https://img.shields.io/badge/status-planning-orange)
+![Nx](https://img.shields.io/badge/monorepo-Nx-143055?logo=nx&logoColor=white)
+![NestJS](https://img.shields.io/badge/backend-NestJS-E0234E?logo=nestjs&logoColor=white)
+![Next.js](https://img.shields.io/badge/frontend-Next.js-000000?logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/language-TypeScript-3178C6?logo=typescript&logoColor=white)
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+</div>
 
-## Run tasks
+> [!IMPORTANT]
+> **Nexus is in the planning stage.** Features described here are planned, not implemented. The architecture and technology stack are subject to change as the project evolves.
 
-To run tasks with Nx use:
+---
 
-```sh
-npx nx <target> <project-name>
+## 📖 Introduction
+
+Nexus is intended to be a single platform where organizations manage their structure, people, projects, and subscriptions, with AI assistance built in over time.
+
+The long-term vision is an intelligent operating system for teams, not just another project management tool.
+
+## 🎯 The Problem
+
+Teams often run on a patchwork of disconnected tools: one for projects, another for membership and access, another for billing, and little shared context between them. This creates friction in several places:
+
+- Organizational structure, permissions, and projects live in separate systems.
+- Admins have no single view of how teams and resources are used.
+- Repetitive operational work stays manual.
+- Subscription limits and feature access are hard to tie back to how an organization actually works.
+
+Nexus aims to bring these concerns into one coherent platform with a consistent access model.
+
+## ✨ Planned Features
+
+> All items below are planned and may change during development.
+
+| Area | Planned capabilities |
+|---|---|
+| **Platform Administration** (Super Admin) | Manage registered organizations, monitor platform activity and usage, configure subscription plans and billing, platform-level analytics |
+| **Organizations** | Registration and management, owners and administrators, membership and invitations, role-based access control (RBAC), organization-specific settings |
+| **Workspaces** | Multiple workspaces per organization, workspace membership and permissions, workspace-level collaboration and resource management |
+| **Projects** | Project creation and management, team member assignment, tasks and workflows, progress tracking, project-level permissions |
+| **Subscription & Billing** | Subscription plans, organization-based subscriptions, lifecycle management, payment and billing management, usage limits and feature access by plan |
+| **AI Capabilities** | Team productivity assistance, project and task assistance, workflow automation, organization-level insights, agents for repetitive operations |
+
+## 🏛️ Platform Hierarchy
+
+Nexus is planned around a layered structure, with permissions and subscription limits applying at each level:
+
+```text
+Platform (Super Admin)
+└── Organization
+    ├── Members & Roles (RBAC)
+    ├── Subscription
+    └── Workspace
+        └── Project
+            └── Tasks & Workflows
 ```
 
-For example:
+| Level | Role in the platform |
+|---|---|
+| Platform | Oversees all organizations, plans, and platform-wide usage |
+| Organization | The tenant: owns members, roles, settings, and a subscription |
+| Workspace | A collaboration space within an organization |
+| Project | A unit of work with its own members, tasks, and permissions |
 
-```sh
-npx nx build myproject
+## 🧰 Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| [Nx](https://nx.dev) | Monorepo management |
+| [NestJS](https://nestjs.com) | Backend development |
+| [Next.js](https://nextjs.org) | Frontend development |
+| [TypeScript](https://www.typescriptlang.org) | Primary programming language |
+
+Additional technologies will be introduced as architecture and development progress, and this section will be updated to match. Nothing beyond the table above is confirmed.
+
+## 🏗️ Architecture
+
+Nexus is being developed as an **Nx monorepo**. The initial organization separates frontend applications, backend applications, and shared libraries.
+
+Benefits of this approach:
+
+- **Centralized codebase:** one repository for all applications and libraries.
+- **Shared libraries and types:** frontend and backend can reuse the same TypeScript types and utilities.
+- **Consistent tooling:** linting, testing, and builds are configured in one place.
+- **Independent application development:** each app can be developed, built, and tested on its own.
+- **Maintainability and scalability:** Nx's project graph helps keep dependencies explicit as the codebase grows.
+
+No application or service is claimed to be complete. This describes the intended direction.
+
+### Planned Monorepo Structure
+
+The layout below is illustrative and may change.
+
+```text
+nexus/
+├── apps/
+│   ├── web/        # Next.js frontend
+│   └── api/        # NestJS backend
+├── libs/
+│   └── shared/     # Shared types and utilities
+├── nx.json
+├── package.json
+└── README.md
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+## 🗺️ Roadmap
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+The roadmap is a working plan and will be refined as the project progresses.
 
-## Add new projects
+- [ ] **Phase 0: Planning.** Define scope, domain model, and architecture.
+- [ ] **Phase 1: Foundation.** Monorepo setup, shared tooling, base frontend and backend applications.
+- [ ] **Phase 2: Organizations & Access.** Organization registration, membership, invitations, and RBAC.
+- [ ] **Phase 3: Workspaces & Projects.** Workspace management, projects, tasks, and project-level permissions.
+- [ ] **Phase 4: Subscriptions & Billing.** Plans, organization subscriptions, usage limits, and billing.
+- [ ] **Phase 5: Platform Administration.** Super Admin tooling, usage monitoring, and analytics.
+- [ ] **Phase 6: AI Capabilities.** Productivity assistance, workflow automation, insights, and agents.
 
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
+## 🚀 Getting Started
 
-To install a new plugin you can use the `nx add` command. Here's an example of adding the React plugin:
-```sh
-npx nx add @nx/react
-```
+Setup instructions will be added as development progresses. There is nothing to install or run yet.
 
-Use the plugin's generator to create new projects. For example, to create a new React app or library:
+## 🤝 Contributing
 
-```sh
-# Generate an app
-npx nx g @nx/react:app demo
+Nexus is at an early stage, and ideas and feedback are welcome. For now, the most useful contributions are:
 
-# Generate a library
-npx nx g @nx/react:lib some-lib
-```
+- Opening an issue to discuss scope, architecture, or the roadmap.
+- Suggesting improvements to this document.
 
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+Detailed contribution guidelines will be added once the foundation is in place.
 
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## 🔄 Technology Stack Updates
 
-## Set up CI!
+The stack above reflects the current foundation only. When new technologies (for example, databases, authentication, billing providers, or AI tooling) are adopted, they will be added to this README along with their purpose.
 
-### Step 1
+## 📄 License
 
-To connect to Nx Cloud, run the following command:
-
-```sh
-npx nx connect
-```
-
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
-
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
-```
-
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Install Nx Console
-
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
-
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Useful links
-
-Learn more:
-
-- [Learn more about this workspace setup](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+The license for Nexus has not been decided yet. A license will be added to the repository and referenced here once it is chosen.
