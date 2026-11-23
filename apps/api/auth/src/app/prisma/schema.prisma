@@ -10,7 +10,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas = ["auth"]
+
 
 }
 
@@ -18,5 +18,5 @@ datasource db {
 model Auth {
   id   String @id @default(uuid())
   name String
-  @@schema("auth")
+
 }

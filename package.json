@@ -6,8 +6,8 @@
     "dev:gateway": "nx serve gateway --outputStyle=stream-without-prefixes",
     "dev:auth": "nx serve auth --outputStyle=stream-without-prefixes",
     "dev:web": "nx dev web --outputStyle=stream-without-prefixes",
- "auth:migrate": "prisma migrate dev --config apps/api/auth/src/app/prisma7.config.ts",
-  "auth:generate": "prisma generate --config apps/api/auth/src/app/prisma7.config.ts"
+    "auth:migrate": "prisma migrate dev --config apps/api/auth/src/app/prisma7.config.ts",
+    "auth:generate": "prisma generate --config apps/api/auth/src/app/prisma7.config.ts"
   },
   "private": true,
   "devDependencies": {
@@ -60,9 +60,13 @@
   },
   "packageManager": "npm@11.19.1",
   "dependencies": {
+    "@apollo/server": "^5.5.2",
+    "@as-integrations/express5": "^1.1.2",
+    "@nestjs/apollo": "^13.4.5",
     "@nestjs/common": "^11.2.11",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^11.2.11",
+    "@nestjs/graphql": "^13.4.5",
     "@nestjs/jwt": "^12.0.5",
     "@nestjs/microservices": "^11.2.11",
     "@nestjs/mongoose": "^11.0.4",
@@ -77,6 +81,8 @@
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",
     "dotenv": "^18.0.10",
+    "graphql": "^16.15.0",
+    "helmet": "^8.3.0",
     "ioredis": "^6.0.0",
     "next": "~16.4.1",
     "passport": "^0.7.0",

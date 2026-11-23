@@ -2,28 +2,47 @@
  * This is not a production server yet!
  * This is only a minimal backend to get started.
  */
-
+import helmet from 'helmet';
+import {
+  SwaggerModule,
+  DocumentBuilder,
+} from '@nestjs/swagger';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
+import { writeFileSync } from 'fs';
+import { join } from 'path';
 
 async function bootstrap() {
+  process.title="gateway"
   const app = await NestFactory.create(AppModule);
+
+  const config = new DocumentBuilder()
+    .setTitle('Nexus API')
+    .setDescription('Nexus API Documentation')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
+
+  // 1. Generate OpenAPI document
+  const document = SwaggerModule.createDocument(app, config);
+
+  // 2. Save JSON in Nx workspace root
+ writeFileSync(
+  join(process.cwd(), 'openapi.json'),
+  JSON.stringify(document, null, 2),
+);
+
+  // 3. Configure Swagger UI
+  SwaggerModule.setup('api/docs', app, document);
+  app.use(helmet());
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
-  const port = process.env.PORT || 3000;
+  const port = process.env.GATEWAY_PORT;
   await app.listen(port);
-  // Set when Nx waits for this server to be ready
-  if (process.env.NX_READY_SIGNAL_SOCKET) {
-    try {
-      // Function keeps TypeScript and bundlers from rewriting or bundling the import
-      const load = new Function('s', 'return import(s)') as (s: string) => Promise<{ emitReadySignal(server: unknown): boolean }>;
-      (await load('@nx/js/ready-signal')).emitReadySignal(app.getHttpServer());
-    } catch {
-      // @nx/js isn't installed
-    }
-  }
-  Logger.log(`🚀 Application is running on: http://localhost:${port}/${globalPrefix}`);
+  Logger.log(`🚀 gateway is running on: http://localhost:${port}/${globalPrefix}`);
 }
+
+
 
 bootstrap();
