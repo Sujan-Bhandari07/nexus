@@ -12,6 +12,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
 import { writeFileSync } from 'fs';
 import { join } from 'path';
+import { GatewayExceptionFilter } from '@nexus/filters';
 
 async function bootstrap() {
   process.title="gateway"
@@ -40,6 +41,7 @@ async function bootstrap() {
   app.setGlobalPrefix(globalPrefix);
   const port = process.env.GATEWAY_PORT;
   await app.listen(port);
+  app.useGlobalFilters(new GatewayExceptionFilter())
   Logger.log(`🚀 gateway is running on: http://localhost:${port}/${globalPrefix}`);
 }
 

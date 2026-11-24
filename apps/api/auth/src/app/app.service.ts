@@ -1,9 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from './prisma/prisma.service';
+import { REDIS_CLIENT } from '@nexus/redis';
+import Redis from 'ioredis';
 
 @Injectable()
 export class AppService {
-  constructor(private readonly prisma:PrismaService){}
+ constructor( @Inject(REDIS_CLIENT) private readonly redis: Redis,
+private readonly prisma:PrismaService
+){}
 
   async data(){
     await this.prisma.auth.create({
