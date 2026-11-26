@@ -12,7 +12,7 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
     ConfigModule.forRoot({isGlobal:true}),
      GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
-   autoSchemaFile: join(process.cwd(), 'src/app/graphql/schema.gql'),  // code-first
+   autoSchemaFile: join(process.cwd(), 'apps/api/gateway/src/app/graphql/schema.gql'),  // code-first
       sortSchema: true,
       graphiql:true
     }),
