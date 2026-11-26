@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="Nexus - Team Operating System" width="100%">
+<div >Nexus - Team Operating System</div>
 
-<br>
+<br/>
+
+
 
 ![Status](https://img.shields.io/badge/STATUS-PLANNING-0EA5E9?style=for-the-badge&labelColor=0B1120)
 ![Architecture](https://img.shields.io/badge/ARCHITECTURE-MICROSERVICES-14B8A6?style=for-the-badge&labelColor=0B1120)
