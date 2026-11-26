@@ -12,7 +12,11 @@ private readonly prisma:PrismaService
   async data(){
     await this.prisma.auth.create({
     data:{
-      name:"Hero from Sujan"
+      name:"Hero from Sujan",
+      email:"sujanbhandari474@gmail.com",
+      password:"Sujan"
+      
+      
     }
     })
   }

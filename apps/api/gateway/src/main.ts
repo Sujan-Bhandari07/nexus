@@ -36,7 +36,19 @@ async function bootstrap() {
 
   // 3. Configure Swagger UI
   SwaggerModule.setup('api/docs', app, document);
-  app.use(helmet());
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        scriptSrc: [
+          "'self'",
+          "'unsafe-inline'",
+          'https://unpkg.com',
+        ],
+      },
+    },
+  }),
+);
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
   const port = process.env.GATEWAY_PORT;

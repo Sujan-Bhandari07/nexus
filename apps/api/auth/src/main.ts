@@ -15,8 +15,8 @@ async function bootstrap() {
     {
       transport: Transport.RMQ,
       options: {
-        urls: ['amqp://admin:admin123@localhost:5672'],
-        queue: process.env.USER_QUEUE as string ?? "user_queue",
+        urls: [process.env.RABBIYTMQ_URL],
+        queue: process.env.AUTH_QUEUE ,
         queueOptions: {
           durable: true,
         },

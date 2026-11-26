@@ -5,13 +5,35 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { join } from 'path';
 import { UsersResolver } from './graphql/user.resolver';
+import {ConfigModule, ConfigService} from "@nestjs/config"
+import { ClientsModule, Transport } from '@nestjs/microservices';
 @Module({
   imports: [
+    ConfigModule.forRoot({isGlobal:true}),
      GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
-      autoSchemaFile: join(process.cwd(), 'src/app/graphql/schema.gql'), // code-first
+   autoSchemaFile: join(process.cwd(), 'src/app/graphql/schema.gql'),  // code-first
       sortSchema: true,
+      graphiql:true
     }),
+    ClientsModule.registerAsync([
+
+      {
+        name: 'AUTH_SERVICE',
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (config: ConfigService) => ({
+          transport: Transport.RMQ,
+          options: {
+            urls: [config.getOrThrow<string>('RABBITMQ_URL')],
+            queue: config.getOrThrow<string>("AUTH_QUEUE"),
+            queueOptions: { durable: true },
+          },
+        }),
+      },
+        ]),
+
+
   ],
   controllers: [AppController],
   providers: [AppService,UsersResolver
