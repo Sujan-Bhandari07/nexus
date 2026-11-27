@@ -3,13 +3,19 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
 import{RedisModule} from "@nexus/redis"
-import{DbModule} from "@nexus/db"
+
+import{ConfigModule} from "@nestjs/config"
+import {MediaClientModule} from "@nexus/medias"
 
 
 @Module({
-  imports: [PrismaModule,
-    RedisModule.forRoot({keyPrefix:"auth:"}), 
-    DbModule.forRoot(process.env.MONGO_URI as string)
+  imports: [
+     ConfigModule.forRoot({isGlobal:true}),
+    PrismaModule,
+    RedisModule.forRoot({keyPrefix:"auth"}), 
+    MediaClientModule
+
+
   ],
   controllers: [AppController],
   providers: [AppService],

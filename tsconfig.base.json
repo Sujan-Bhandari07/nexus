@@ -29,6 +29,9 @@
       ],
       "@nexus/filters": [
         "./libs/filters/src/index.ts"
+      ],
+      "@nexus/medias": [
+        "./libs/medias/src/index.ts"
       ]
     }
   },

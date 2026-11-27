@@ -2,6 +2,7 @@
 
 <div >Nexus - Team Operating System</div>
 
+<<<<<<< HEAD
 <br/>
 
 
@@ -21,35 +22,48 @@
 ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?style=flat-square&logo=rabbitmq&logoColor=white&labelColor=0B1120)
 ![Redis](https://img.shields.io/badge/Redis-DC382D?style=flat-square&logo=redis&logoColor=white&labelColor=0B1120)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white&labelColor=0B1120)
+=======
+**An AI-powered Team Operating System that unifies organizations, teams, work, and communication in one platform.**
+
+<br>
+
+![Status](https://img.shields.io/badge/status-active%20development-38BDF8?style=flat-square&labelColor=0B1120)
+![Architecture](https://img.shields.io/badge/architecture-microservices-2DD4BF?style=flat-square&labelColor=0B1120)
+![Monorepo](https://img.shields.io/badge/monorepo-Nx-38BDF8?style=flat-square&labelColor=0B1120)
+![Backend](https://img.shields.io/badge/backend-NestJS-2DD4BF?style=flat-square&labelColor=0B1120)
+![Language](https://img.shields.io/badge/language-TypeScript-38BDF8?style=flat-square&labelColor=0B1120)
+>>>>>>> b691a75 (establish Nexus backend architecture and service structure)
 
 </div>
 
 <br>
 
+<<<<<<< HEAD
 > [!IMPORTANT]
 > **Project status: planning and early development.**
 > Nexus is not production-ready. Everything described below as a feature, service, or integration is a planned design goal unless explicitly stated otherwise.
+=======
+> **Project status: entering active development.**
+> Architectural decisions, database design planning, and core feature planning are established, and implementation is beginning. Nexus is not production-ready. Every capability described in this document is a design goal unless explicitly stated otherwise.
+>>>>>>> b691a75 (establish Nexus backend architecture and service structure)
 
 <br>
 
 ## Contents
 
-[Overview](#overview) · [Vision and Goals](#vision-and-goals) · [Planned Capabilities](#planned-capabilities) · [Technology Stack](#technology-stack) · [Architecture](#architecture-proposed) · [Folder Structure](#proposed-folder-structure) · [Database Architecture](#database-architecture) · [Roadmap](#development-roadmap) · [Getting Started](#getting-started) · [Contributing](#contributing) · [License](#license)
+[Overview](#overview) · [Core Capabilities](#core-capabilities) · [Technology Stack](#technology-stack) · [Architecture](#architecture) · [Service Responsibilities](#service-responsibilities) · [Database Architecture](#database-architecture) · [Monorepo Structure](#monorepo-structure) · [Roadmap](#development-roadmap) · [Getting Started](#getting-started) · [Contributing](#contributing) · [License](#license)
 
 <img src="assets/divider.svg" width="100%" height="4" alt="">
 
 ## Overview
 
-Nexus is a **Team Operating System** designed for modern organizations. It aims to bring teams, workspaces, projects, tasks, communication, and collaboration together on one centralized platform.
+Nexus is a **Team Operating System** for modern organizations. Work is usually spread across disconnected tools for people management, project tracking, task coordination, and communication. Nexus aims to bring these together in a single multi-organization SaaS platform.
 
-It is intended to be a scalable, multi-organization SaaS product built on a microservices architecture inside an Nx monorepo.
+The platform is designed around a clear hierarchy of organizations, workspaces, teams, projects, and tasks, with chat, notifications, and AI-powered assistance built into the same system rather than bolted on.
 
-## Vision and Goals
-
-The vision is to simplify how organizations manage their people, coordinate projects, organize workflows, and collaborate across teams.
-
-| Goal | Intent |
+| Principle | Intent |
 | :--- | :--- |
+<<<<<<< HEAD
 | **Unify** | Bring organization, team, project, and task management into one platform. |
 | **Scale** | Support many organizations with clear tenant boundaries. |
 | **Separate concerns** | Keep business logic inside independently owned microservices. |
@@ -57,51 +71,72 @@ The vision is to simplify how organizations manage their people, coordinate proj
 | **Assist** | Provide LLM-powered productivity support. |
 
 <img src="assets/divider.svg" width="100%" height="4" alt="">
+=======
+| **Unify** | Combine organizational structure, work management, collaboration, and communication in one place. |
+| **Scale** | Support many organizations with clear tenant boundaries. |
+| **Separate concerns** | Keep business logic inside independently owned services with explicit data boundaries. |
+| **Assist** | Provide AI-powered productivity support through LangChain and LangGraph. |
+| **Stay developer-friendly** | Use a typed Nx monorepo with documented APIs. |
+>>>>>>> b691a75 (establish Nexus backend architecture and service structure)
 
-## Planned Capabilities
+## Core Capabilities
 
+<<<<<<< HEAD
 > [!NOTE]
 > These describe the intended scope of Nexus. None should be assumed to be implemented.
+=======
+> These describe the designed scope of Nexus. None should be assumed to be implemented yet.
+>>>>>>> b691a75 (establish Nexus backend architecture and service structure)
 
-| Area | Planned scope |
+| Area | Designed scope |
 | :--- | :--- |
-| **Organization Management** | Multi-organization support, profiles and settings, membership and invitations, organization-level administration |
-| **Workspace Management** | Multiple workspaces per organization, membership and role management, workspace-level collaboration |
-| **Team Management** | Create and manage teams, assign members, team-level permissions and responsibilities |
-| **Project Management** | Create and organize projects, project members and ownership, progress tracking |
-| **Task Management** | Create, assign, and organize tasks, statuses, priorities, and deadlines, progress tracking |
-| **Collaboration** | Centralized team collaboration, communication and coordination, notifications and activity tracking |
-| **AI-Powered Capabilities** | LLM-powered assistance, intelligent workflow support, AI-assisted productivity features |
+| **Organization management** | Multi-organization support, profiles and settings, membership and invitations, organization-level administration |
+| **Workspace management** | Multiple workspaces per organization, membership and role management |
+| **Teams and memberships** | Team creation and management, member assignment, team-level permissions |
+| **Projects** | Project creation and organization, ownership and members, progress tracking |
+| **Task management** | Task creation, assignment, and organization; statuses, priorities, and deadlines |
+| **Collaboration** | Shared workspaces for teams, coordination across projects and tasks |
+| **Chat** | Real-time team communication |
+| **Notifications** | User and activity notifications |
+| **Authentication and authorization** | Identity, access control, and role-based permissions |
+| **Payments and subscriptions** | Subscription and billing management for the SaaS platform |
+| **AI-powered assistance** | LLM-powered productivity support with long-term memory |
+| **Media management** | Upload and handling of media assets |
 
 ## Technology Stack
-
-This is the chosen stack for the project. It reflects design intent, not necessarily what is currently configured in the repository.
 
 | Layer | Technologies |
 | :--- | :--- |
 | **Frontend** | [Next.js](https://nextjs.org/) · [TypeScript](https://www.typescriptlang.org/) · [Tailwind CSS](https://tailwindcss.com/) |
-| **Backend** | [NestJS](https://nestjs.com/) · [Node.js](https://nodejs.org/) · [TypeScript](https://www.typescriptlang.org/) · Microservices · [GraphQL](https://graphql.org/) · REST |
-| **Databases and ORM** | [MongoDB](https://www.mongodb.com/) · [Neon PostgreSQL](https://neon.tech/) · [Prisma](https://www.prisma.io/) |
-| **Messaging and Caching** | [RabbitMQ](https://www.rabbitmq.com/) (inter-service and asynchronous messaging) · [Redis](https://redis.io/) (caching, temporary data, in-memory operations) |
-| **AI Integration** | LLM integration (planned) |
-| **Infrastructure and Docs** | [Docker](https://www.docker.com/) · [Nx](https://nx.dev/) · [Swagger / OpenAPI](https://swagger.io/specification/) (REST API documentation) |
+| **Backend** | [NestJS](https://nestjs.com/) · [TypeScript](https://www.typescriptlang.org/) · REST · [GraphQL](https://graphql.org/) |
+| **Databases and ORM** | [Neon PostgreSQL](https://neon.tech/) · [Prisma](https://www.prisma.io/) · [MongoDB](https://www.mongodb.com/) |
+| **Messaging** | [RabbitMQ](https://www.rabbitmq.com/) |
+| **Caching** | [Redis](https://redis.io/) |
+| **AI** | [LangChain](https://www.langchain.com/) · [LangGraph](https://www.langchain.com/langgraph) |
+| **Infrastructure** | [Nx](https://nx.dev/) · [Docker](https://www.docker.com/) |
+| **API documentation** | [Swagger / OpenAPI](https://swagger.io/specification/) |
 
+<<<<<<< HEAD
 <img src="assets/divider.svg" width="100%" height="4" alt="">
 
 ## Architecture (Proposed)
+=======
+## Architecture
+>>>>>>> b691a75 (establish Nexus backend architecture and service structure)
 
-Nexus is intended to follow a microservices architecture within an Nx monorepo.
+Nexus is a microservices backend inside an Nx monorepo. The Next.js frontend talks to a single API Gateway, which routes requests to domain services. Each service owns its responsibilities and its data.
 
-- **Service ownership.** Each microservice owns its business logic and responsibilities.
-- **Messaging.** Services communicate through RabbitMQ where asynchronous or request-response messaging is appropriate.
-- **Single entry point.** An API Gateway provides a centralized entry point for frontend communication.
-- **Client-facing APIs.** REST and GraphQL are used for client communication where appropriate.
-- **Data access.** Prisma manages PostgreSQL access. MongoDB serves data suited to document-oriented storage.
-- **Caching.** Redis supports caching and temporary data.
-- **Containerization.** Docker supports containerization and local development.
+- **Single entry point.** The Gateway is the client-facing boundary.
+- **Messaging.** Services communicate through RabbitMQ.
+- **Shared infrastructure.** Redis is provided to services through a shared library.
+- **Domain-owned data.** Services access only the database that fits their domain. Relational domains use Neon PostgreSQL through Prisma. Chat, notifications, and LangGraph long-term memory use MongoDB.
 
+<<<<<<< HEAD
 > [!NOTE]
 > The diagram below is a **proposed design**. It does not represent services that currently exist. Service boundaries have not been finalized, so services are shown generically.
+=======
+> The diagram shows the **designed architecture**. It does not imply the services are implemented. The set of relational services shown is based on domain fit and will be confirmed during schema design.
+>>>>>>> b691a75 (establish Nexus backend architecture and service structure)
 
 ```mermaid
 %%{init: {
@@ -119,132 +154,201 @@ Nexus is intended to follow a microservices architecture within an Nx monorepo.
     "edgeLabelBackground": "#111827"
   }
 }}%%
-flowchart LR
-    subgraph CLIENT["Client (planned)"]
+flowchart TB
+    subgraph CLIENT["Client"]
         FE["Next.js Frontend"]
     end
 
-    subgraph EDGE["Entry point (planned)"]
-        GW["API Gateway<br/>REST and GraphQL"]
+    subgraph EDGE["Entry point"]
+        GW["API Gateway"]
     end
 
-    subgraph SVC["Microservices (planned)"]
-        S1["Service A"]
-        S2["Service B"]
-        S3["Service N"]
+    subgraph REL["Relational domain services"]
+        AUTH["Auth"]
+        ORG["Organization"]
+        PROJ["Project"]
+        TASK["Task"]
+        PAY["Payment"]
     end
 
-    subgraph INFRA["Supporting infrastructure (planned)"]
+    subgraph DOC["Document-oriented domain services"]
+        CHAT["Chat"]
+        NOTIF["Notification"]
+        AI["AI<br/>LangChain and LangGraph"]
+    end
+
+    subgraph OTHER["Media"]
+        MEDIA["Media"]
+    end
+
+    subgraph INFRA["Shared infrastructure"]
         MQ["RabbitMQ"]
         RD["Redis"]
     end
 
-    subgraph DATA["Databases (planned)"]
+    subgraph DATA["Databases"]
         PG[("Neon PostgreSQL<br/>via Prisma")]
         MG[("MongoDB")]
     end
 
     FE --> GW
-    GW --> S1
-    GW --> S2
-    GW --> S3
+    GW --> REL
+    GW --> DOC
+    GW --> OTHER
 
-    S1 <--> MQ
-    S2 <--> MQ
-    S3 <--> MQ
+    REL <--> MQ
+    DOC <--> MQ
+    OTHER <--> MQ
 
     GW -.-> RD
-    S1 -.-> RD
-    S2 -.-> RD
-    S3 -.-> RD
+    REL -.-> RD
+    DOC -.-> RD
 
-    S1 --> PG
-    S2 --> PG
-    S3 --> MG
+    REL --> PG
+    CHAT --> MG
+    NOTIF --> MG
+    AI -->|"long-term memory"| MG
 
     classDef core fill:#111827,stroke:#0EA5E9,stroke-width:1.5px,color:#E2E8F0;
     classDef infra fill:#111827,stroke:#14B8A6,stroke-width:1.5px,color:#E2E8F0;
     classDef data fill:#111827,stroke:#1B2A40,stroke-width:1.5px,color:#E2E8F0;
 
-    class FE,GW,S1,S2,S3 core;
+    class FE,GW,AUTH,ORG,PROJ,TASK,PAY,CHAT,NOTIF,AI,MEDIA core;
     class MQ,RD infra;
     class PG,MG data;
 
+<<<<<<< HEAD
     style CLIENT fill:#0B1120,stroke:#1B2A40,color:#94A3B8
     style EDGE fill:#0B1120,stroke:#1B2A40,color:#94A3B8
     style SVC fill:#0B1120,stroke:#1B2A40,color:#94A3B8
     style INFRA fill:#0B1120,stroke:#1B2A40,color:#94A3B8
     style DATA fill:#0B1120,stroke:#1B2A40,color:#94A3B8
+=======
+    style CLIENT fill:#0B1120,stroke:#263449,color:#94A3B8
+    style EDGE fill:#0B1120,stroke:#263449,color:#94A3B8
+    style REL fill:#0B1120,stroke:#263449,color:#94A3B8
+    style DOC fill:#0B1120,stroke:#263449,color:#94A3B8
+    style OTHER fill:#0B1120,stroke:#263449,color:#94A3B8
+    style INFRA fill:#0B1120,stroke:#263449,color:#94A3B8
+    style DATA fill:#0B1120,stroke:#263449,color:#94A3B8
+>>>>>>> b691a75 (establish Nexus backend architecture and service structure)
 ```
 
-Solid arrows indicate request flow and data access. Dotted arrows indicate caching usage.
+Solid arrows indicate request flow and data access. Dotted arrows indicate Redis usage.
 
+<<<<<<< HEAD
 <img src="assets/divider.svg" width="100%" height="4" alt="">
 
 ## Proposed Folder Structure
+=======
+## Service Responsibilities
+>>>>>>> b691a75 (establish Nexus backend architecture and service structure)
 
-The monorepo is proposed to be organized as follows. The layout may change as the design evolves.
+| Service | Responsibility |
+| :--- | :--- |
+| **Gateway** | Single client-facing entry point; routes requests to backend services. |
+| **Auth** | Authentication and authorization. |
+| **Organization** | Organizations, workspaces, teams, and memberships. |
+| **Project** | Project management within organizations and workspaces. |
+| **Task** | Task management, including assignment and tracking. |
+| **Chat** | Team communication. |
+| **Notification** | Delivery and management of notifications. |
+| **Payment** | Payments and subscription management. |
+| **Media** | Media upload and management. |
+| **AI** | AI-powered assistance built on LangChain and LangGraph, including long-term memory. |
 
-```text
-nexus/
-├── apps/
-│   ├── web/        # Next.js frontend
-│   └── api/        # Backend: API Gateway and microservices
-├── libs/           # Shared libraries
-├── nx.json
-├── package.json
-└── README.md
-```
+Detailed APIs, events, and contracts will be documented as each service is implemented.
 
 ## Database Architecture
 
-Nexus is intended to use two databases, each for the kind of data it suits best.
+Nexus uses a dual-database architecture. Each domain uses the database that fits its data and persistence requirements. Services do not share one database by default.
 
-| Database | Intended use |
-| :--- | :--- |
-| **Neon PostgreSQL** | Relational data, including organization and membership relationships and the relationships between workspaces, teams, projects, and tasks. Accessed through Prisma ORM. |
-| **MongoDB** | Document-oriented data where appropriate, and flexible data structures for suitable application domains. |
+| Database | Used for | Why |
+| :--- | :--- | :--- |
+| **Neon PostgreSQL** | Primary relational application data | Structured relationships, integrity, constraints, and transactional consistency for business data. |
+| **MongoDB** | Chat data, notification data, and LangGraph long-term memory | Document-oriented storage suits these data shapes and persistence needs. |
 
-**Ownership principle.** Database ownership should remain with the responsible microservice. A service owns its data and exposes it to others through its API or messaging contracts rather than through direct database access.
+**Prisma** is the ORM for PostgreSQL, providing typed data access and schema management for relational domains.
 
+<<<<<<< HEAD
 > [!NOTE]
 > Schemas, collections, models, and cross-entity relationships have not been designed yet and are intentionally not documented here.
+=======
+**Domain ownership.** A service owns its data. Other services reach that data through the owning service's API or messaging contracts, not through direct database access. This keeps boundaries clear and lets each domain evolve independently.
+
+> Schemas and collections are being designed as the first implementation step and are intentionally not documented here yet.
+
+## Monorepo Structure
+
+Nexus is an Nx monorepo with a NestJS and TypeScript backend. The tree below is **illustrative**: it shows the services and shared libraries decided for the project, not exact directory names or paths.
+
+```text
+nexus/
+├── backend services
+│   ├── ai
+│   ├── auth
+│   ├── chat
+│   ├── gateway
+│   ├── organization
+│   ├── payment
+│   ├── project
+│   ├── task
+│   ├── media
+│   └── notification
+├── shared libraries
+│   ├── db (MongoDB)            # Shared MongoDB infrastructure
+│   ├── gateway filters         # Gateway exception handling
+│   ├── services exception filters  # Shared service exception handling
+│   ├── media                   # Shared media functionality
+│   ├── redis                   # Shared Redis integration
+│   └── shared                  # DTOs, interfaces, types, contracts
+└── frontend (Next.js)
+```
+>>>>>>> b691a75 (establish Nexus backend architecture and service structure)
 
 <img src="assets/divider.svg" width="100%" height="4" alt="">
 
 ## Development Roadmap
 
+<<<<<<< HEAD
 > [!NOTE]
 > Roadmap items are planned and are not necessarily implemented. Checkboxes will be updated as work is completed.
+=======
+> Items are checked only when the work is complete. Unchecked items are planned.
+>>>>>>> b691a75 (establish Nexus backend architecture and service structure)
 
-- [ ] Project planning and architecture design
-- [ ] Nx monorepo and infrastructure setup
-- [ ] API Gateway and authentication
-- [ ] Organization and workspace management
-- [ ] Team and membership management
-- [ ] Project and task management
-- [ ] RabbitMQ-based microservice communication
-- [ ] Redis integration
-- [ ] Frontend development
-- [ ] AI / LLM integration
-- [ ] Testing, Docker deployment, and production preparation
+- [x] Architecture and core feature planning
+- [x] Database technology selection and domain database strategy
+- [ ] Database schema design and implementation
+- [ ] Nx infrastructure and backend foundational setup
+- [ ] Authentication and API Gateway
+- [ ] Organization and membership management
+- [ ] Core project and task management
+- [ ] RabbitMQ integration and inter-service communication
+- [ ] Chat and notification infrastructure
+- [ ] AI and LangGraph integration
+- [ ] Payment integration
+- [ ] Frontend development and integration
+- [ ] Testing, deployment, and production preparation
 
 ## Getting Started
 
+<<<<<<< HEAD
 > [!WARNING]
 > **Development notice.** Nexus is in the planning and early development stage. There is no stable, runnable release yet, and setup instructions, environment variables, and commands have not been finalized. They will be documented here once the foundational setup is in place.
+=======
+> **Development notice.** Implementation is just beginning, so there is no stable, runnable release yet. Setup instructions, environment variables, and commands will be documented here as the foundational infrastructure is implemented.
+>>>>>>> b691a75 (establish Nexus backend architecture and service structure)
 
 In the meantime you can:
 
 1. Clone the repository to follow development progress.
 2. Review the architecture and roadmap above.
-3. Open an issue to discuss ideas or questions.
+3. Open an issue to share ideas or questions.
 
 ## Contributing
 
-The architecture is still taking shape, and feedback and discussion are welcome through issues.
-
-Formal contribution guidelines (branching, commit conventions, code standards, and the pull request process) have not been established yet and will be added as the project matures.
+Feedback, discussion, and issues are welcome while the foundations are being built. A formal contribution workflow (branching, commit conventions, code standards, and pull request process) has not been established yet and will be added as the project matures.
 
 ## License
 
@@ -254,6 +358,6 @@ A license has not been selected yet. Until one is added, all rights are reserved
 
 <div align="center">
 
-<sub>Nexus · Planning and early development</sub>
+<sub>Nexus · Active development</sub>
 
 </div>

@@ -1,0 +1,16 @@
+import { Module } from '@nestjs/common';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import {ConfigModule} from "@nestjs/config"
+import {DbModule} from "@nexus/db"
+
+@Module({
+  imports: [
+     ConfigModule.forRoot({isGlobal:true}),
+     DbModule.forRoot(process.env.MONGO_URI)
+
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}

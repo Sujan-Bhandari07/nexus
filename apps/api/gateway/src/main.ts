@@ -52,8 +52,8 @@ app.use(
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
   const port = process.env.GATEWAY_PORT;
-  await app.listen(port);
   app.useGlobalFilters(new GatewayExceptionFilter())
+  await app.listen(port);
   Logger.log(`🚀 gateway is running on: http://localhost:${port}/${globalPrefix}`);
 }
 
