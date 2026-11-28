@@ -9,17 +9,29 @@ module.exports = {
       devtoolModuleFilenameTemplate: '[absolute-resource-path]',
     }),
   },
+
   plugins: [
     new NxAppWebpackPlugin({
       target: 'node',
       compiler: 'tsc',
       main: './src/main.ts',
       tsConfig: './tsconfig.app.json',
-      assets: ["./src/assets"],
+      assets: ['./src/assets'],
+      externalDependencies: 'all',
       optimization: false,
       outputHashing: 'none',
       generatePackageJson: true,
       sourceMap: true,
-    })
+    }),
+
+    // Must come AFTER NxAppWebpackPlugin so it isn't overwritten
+    {
+      apply(compiler) {
+        compiler.options.optimization = {
+          ...compiler.options.optimization,
+          concatenateModules: false,
+        };
+      },
+    },
   ],
 };

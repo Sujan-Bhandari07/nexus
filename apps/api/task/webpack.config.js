@@ -20,6 +20,15 @@ module.exports = {
       outputHashing: 'none',
       generatePackageJson: true,
       sourceMap: true,
-    })
+    }),
+
+    {
+      apply(compiler) {
+        compiler.options.optimization = {
+          ...compiler.options.optimization,
+          concatenateModules: false,
+        };
+      },
+    },
   ],
 };

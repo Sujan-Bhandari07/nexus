@@ -1,14 +1,9 @@
-import { cert, initializeApp } from 'firebase-admin';
-import path from 'path';
+import { cert, initializeApp } from "firebase-admin/app";
+import { serviceAccountKey } from "@nexus/secret";
+import * as admin from "firebase-admin";
+import { getApps } from "firebase-admin/app";
 
-const keyPath = path.join(
-  __dirname,
-  '..',
-  '..',
-  '..',
-  'serviceAccountKey.json',
-);
-
-export const app = initializeApp({
-  credential: cert(keyPath),
-});
+export function getFirebaseApp() {
+  if (getApps().length) return getApps()[0];
+  return initializeApp({ credential: cert(serviceAccountKey as admin.ServiceAccount) });
+}

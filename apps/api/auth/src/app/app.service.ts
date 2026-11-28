@@ -1,12 +1,12 @@
 import { Inject, Injectable, InternalServerErrorException } from "@nestjs/common";
-import { PrismaService } from "./prisma/prisma.service";
-import { REDIS_CLIENT } from "@nexus/redis";
-import Redis from "ioredis";
-import { MediaClient } from "@nexus/medias";
-import { getAuth } from "firebase-admin/auth";
-import { app } from "./config/firebase";
-import {IGoogleLogin, success} from "@nexus/shared"
 import { JwtService } from "@nestjs/jwt";
+import { MediaClient } from "@nexus/medias";
+import { REDIS_CLIENT } from "@nexus/redis";
+import { IGoogleLogin } from "@nexus/shared";
+import { getAuth } from "firebase-admin/auth";
+import Redis from "ioredis";
+import { getFirebaseApp } from "./config/firebase";
+import { PrismaService } from "./prisma/prisma.service";
 
 @Injectable()
 export class AppService {
@@ -18,6 +18,7 @@ export class AppService {
   ) {}
 
   async loginWithGoogle(data: IGoogleLogin) {
+    const app =getFirebaseApp()
     const decoded = await getAuth(app).verifyIdToken(data.firebaseToken);
     let user = await this.prisma.auth.findUnique({
       where: {

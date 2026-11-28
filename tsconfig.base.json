@@ -32,6 +32,9 @@
       ],
       "@nexus/medias": [
         "./libs/medias/src/index.ts"
+      ],
+      "@nexus/secret": [
+        "./libs/secret/src/index.ts"
       ]
     }
   },

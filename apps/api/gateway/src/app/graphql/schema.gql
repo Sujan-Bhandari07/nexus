@@ -2,6 +2,11 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type Nested {
+  how: String!
+  meo: String!
+}
+
 type Query {
   user: UserGraph
 }
@@ -10,5 +15,6 @@ type UserGraph {
   email: String!
   id: ID!
   name: String!
+  nested: Nested!
   password: String!
 }
