@@ -1,7 +1,5 @@
 <div align="center">
 
-
-
 # Nexus
 
 **One operating system for your entire team.**
@@ -15,11 +13,14 @@ An AI-powered Team Operating System built with an Nx monorepo, Next.js, and Nest
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![NestJS](https://img.shields.io/badge/NestJS-E0234E?style=flat-square&logo=nestjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![GraphQL](https://img.shields.io/badge/GraphQL-E10098?style=flat-square&logo=graphql&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/Neon_PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=flat-square&logo=prisma&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-DC382D?style=flat-square&logo=redis&logoColor=white)
 ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?style=flat-square&logo=rabbitmq&logoColor=white)
+![LLM](https://img.shields.io/badge/LLM-8B5CF6?style=flat-square)
+![MCP](https://img.shields.io/badge/MCP-000000?style=flat-square&logo=modelcontextprotocol&logoColor=white)
 ![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
@@ -38,6 +39,8 @@ Nexus is a Team Operating System that brings organizations, workspaces, teams, p
 
 The backend consists of ten NestJS applications: AI, Auth, Chat, Gateway, Organization, Payment, Project, Task, Media, and Notification. They live in a single Nx monorepo alongside shared libraries and communicate through RabbitMQ where appropriate. Each domain uses the database that fits its data: Neon PostgreSQL with Prisma for relational data, and MongoDB for chat, notifications, and LangGraph long-term memory.
 
+Clients reach the platform through the Gateway over **REST and GraphQL**, with **Swagger / OpenAPI** documentation for the REST surface. The AI service uses **LLMs** orchestrated with LangChain and LangGraph, and plans to expose and consume tools through the **Model Context Protocol (MCP)**.
+
 ## ✨ Features
 
 | Feature | Description | Status |
@@ -52,6 +55,9 @@ The backend consists of ten NestJS applications: AI, Auth, Chat, Gateway, Organi
 | 💳 **Payments** | Payments and subscription management | 📐 Planned |
 | 🖼️ **Media** | Media upload and management | 📐 Planned |
 | 🤖 **AI assistance** | LLM-powered productivity support with long-term memory | 📐 Planned |
+| 🔌 **MCP integration** | Model Context Protocol server and client support, so AI agents can use Nexus data and actions as tools and connect to external tools | 📐 Planned |
+| 🧬 **GraphQL API** | Flexible, typed querying of organizations, projects, and tasks alongside REST | 📐 Planned |
+| 📚 **Swagger / OpenAPI docs** | Interactive, auto-generated documentation for REST endpoints | 📐 Planned |
 
 ## 🧰 Tech Stack
 
@@ -60,13 +66,14 @@ The backend consists of ten NestJS applications: AI, Auth, Chat, Gateway, Organi
 | **Monorepo** | [Nx](https://nx.dev/) |
 | **Frontend** | [Next.js](https://nextjs.org/), [TypeScript](https://www.typescriptlang.org/), [Tailwind CSS](https://tailwindcss.com/) |
 | **Backend** | [NestJS](https://nestjs.com/), TypeScript, REST, [GraphQL](https://graphql.org/) |
+| **API docs** | [Swagger / OpenAPI](https://swagger.io/specification/) (REST) |
 | **Relational database** | [Neon PostgreSQL](https://neon.tech/) with [Prisma](https://www.prisma.io/) |
 | **Document database** | [MongoDB](https://www.mongodb.com/) |
 | **Messaging** | [RabbitMQ](https://www.rabbitmq.com/) |
 | **Caching** | [Redis](https://redis.io/) |
-| **AI** | [LangChain](https://www.langchain.com/), [LangGraph](https://www.langchain.com/langgraph) |
+| **AI / LLM** | Large language models (LLMs) via [LangChain](https://www.langchain.com/) and [LangGraph](https://www.langchain.com/langgraph) |
+| **AI tooling protocol** | [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) |
 | **Infrastructure** | [Docker](https://www.docker.com/) |
-| **API docs** | [Swagger / OpenAPI](https://swagger.io/specification/) |
 
 ## 🏗️ Architecture
 
@@ -76,7 +83,7 @@ The backend consists of ten NestJS applications: AI, Auth, Chat, Gateway, Organi
 ```mermaid
 flowchart LR
     Client["Next.js Frontend"]
-    Gateway["API Gateway"]
+    Gateway["API Gateway<br/>REST + GraphQL<br/>Swagger docs"]
 
     subgraph Relational["Relational domain services"]
         Auth["Auth"]
@@ -97,7 +104,11 @@ flowchart LR
     subgraph AIStack["AI layer"]
         LC["LangChain"]
         LG["LangGraph"]
+        LLM["LLM providers"]
+        MCP["MCP server / client"]
     end
+
+    ExtTools["External MCP tools<br/>and AI agents"]
 
     MQ{{"RabbitMQ"}}
     Redis[("Redis")]
@@ -124,7 +135,10 @@ flowchart LR
 
     AI --> LC
     LC --> LG
+    LC --> LLM
     LG -->|"long-term memory"| Mongo
+    AI --> MCP
+    MCP <--> ExtTools
 ```
 
 Solid arrows show request flow and data access. Dotted arrows show Redis usage. Each service accesses only the database that belongs to its domain.
@@ -133,7 +147,7 @@ Solid arrows show request flow and data access. Dotted arrows show Redis usage. 
 
 | Service | Responsibility |
 | --- | --- |
-| **Gateway** | Single client-facing entry point; routes requests to backend services |
+| **Gateway** | Single client-facing entry point; exposes REST (documented with Swagger / OpenAPI) and GraphQL, and routes requests to backend services |
 | **Auth** | Authentication and authorization |
 | **Organization** | Organizations, workspaces, teams, and memberships |
 | **Project** | Project management within organizations and workspaces |
@@ -142,9 +156,19 @@ Solid arrows show request flow and data access. Dotted arrows show Redis usage. 
 | **Notification** | Delivery and management of notifications |
 | **Payment** | Payments and subscription management |
 | **Media** | Media upload and management |
-| **AI** | AI-powered assistance built on LangChain and LangGraph, including long-term memory |
+| **AI** | LLM-powered assistance built on LangChain and LangGraph, including long-term memory, with MCP support for exposing Nexus capabilities as tools and connecting to external ones |
 
 Detailed APIs, events, and contracts will be documented as each service is implemented.
+
+### API strategy
+
+| Interface | Purpose |
+| --- | --- |
+| **REST + Swagger / OpenAPI** | Resource-oriented endpoints with interactive, auto-generated documentation |
+| **GraphQL** | Typed, flexible queries across related data (for example organization → projects → tasks) |
+| **MCP** | A standard protocol that lets LLM-based agents call Nexus tools and data in a controlled, permission-aware way |
+
+All interfaces are planned to sit behind the Gateway and respect the same authentication and role-based access rules.
 
 ### Database strategy
 
@@ -162,10 +186,10 @@ The tree is **illustrative**: it shows the services and shared libraries decided
 ```text
 nexus/
 ├── backend services
-│   ├── ai
+│   ├── ai                            # LLM, LangChain, LangGraph, MCP
 │   ├── auth
 │   ├── chat
-│   ├── gateway
+│   ├── gateway                       # REST, GraphQL, Swagger
 │   ├── organization
 │   ├── payment
 │   ├── project
@@ -196,11 +220,14 @@ In the meantime you can clone the repository to follow progress, review the arch
 - [ ] 🧱 Database schema design and implementation
 - [ ] ⚙️ Nx infrastructure and backend foundational setup
 - [ ] 🔐 Authentication and API Gateway
+- [ ] 📚 Swagger / OpenAPI documentation for REST endpoints
+- [ ] 🧬 GraphQL API layer
 - [ ] 🏢 Organization and membership management
 - [ ] 📁 Core project and task management
 - [ ] 🐇 RabbitMQ integration and inter-service communication
 - [ ] 💬 Chat and notification infrastructure
-- [ ] 🤖 AI and LangGraph integration
+- [ ] 🤖 LLM, LangChain, and LangGraph integration
+- [ ] 🔌 MCP server and client integration
 - [ ] 💳 Payment integration
 - [ ] 🖥️ Frontend development and integration
 - [ ] 🚢 Testing, deployment, and production preparation
