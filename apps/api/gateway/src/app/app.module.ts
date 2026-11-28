@@ -7,9 +7,20 @@ import { join } from 'path';
 import { UsersResolver } from './graphql/user.resolver';
 import {ConfigModule, ConfigService} from "@nestjs/config"
 import { ClientsModule, Transport } from '@nestjs/microservices';
+import {JwtModule} from "@nestjs/jwt"
 @Module({
   imports: [
     ConfigModule.forRoot({isGlobal:true}),
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: config.getOrThrow<string>('JWT_SECRET'),
+        signOptions: {
+          expiresIn: '7d',
+        },
+      }),
+    }),
      GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
    autoSchemaFile: join(process.cwd(), 'apps/api/gateway/src/app/graphql/schema.gql'),  // code-first
@@ -32,6 +43,9 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
         }),
       },
         ]),
+
+
+        
 
 
   ],
