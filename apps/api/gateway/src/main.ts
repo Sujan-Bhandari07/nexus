@@ -22,6 +22,7 @@ async function bootstrap() {
     .setTitle('Nexus API')
     .setDescription('Nexus API Documentation')
     .setVersion('1.0')
+    .addServer("http://localhost:8000/api","Development url")
     .addBearerAuth()
     .build();
 

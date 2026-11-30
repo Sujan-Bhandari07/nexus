@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
+// import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
@@ -8,6 +8,7 @@ import { UsersResolver } from './graphql/user.resolver';
 import {ConfigModule, ConfigService} from "@nestjs/config"
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import {JwtModule} from "@nestjs/jwt"
+import { AuthController } from './controllers/auth.controller';
 @Module({
   imports: [
     ConfigModule.forRoot({isGlobal:true}),
@@ -49,7 +50,7 @@ import {JwtModule} from "@nestjs/jwt"
 
 
   ],
-  controllers: [AppController],
+  controllers: [AuthController],
   providers: [AppService,UsersResolver
 
   ],

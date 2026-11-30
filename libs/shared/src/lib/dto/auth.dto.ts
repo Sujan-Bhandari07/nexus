@@ -1,4 +1,11 @@
-import { IsDefined, IsNotEmpty, IsString } from "class-validator";
+import {
+  IsDefined,
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  IsStrongPassword,
+  MinLength,
+} from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
 class GoogleLoginDto {
   @ApiProperty({ example: "sbjdbskjhdk-sbdjsb0-sj" })
@@ -7,5 +14,60 @@ class GoogleLoginDto {
   @IsNotEmpty({ message: "Firebase token cannot be empty." })
   firebaseToken!: string;
 }
+class ManualSignupDto {
+  @ApiProperty({ example: "John Doe" })
+  @IsString({ message: "Fullname must be string." })
+  @IsDefined({ message: "Fullname is required" })
+  @IsNotEmpty({ message: "Fullname cannot be empty." })
+  fullName!: string;
 
-export { GoogleLoginDto };
+  @ApiProperty({ example: "johndoe@gmail.com" })
+  @IsString({ message: "Email must be string." })
+  @IsEmail({}, { message: "Pls enter valid email." })
+  @IsDefined({ message: "Email is required" })
+  @IsNotEmpty({ message: "Email cannot be empty." })
+  email!: string;
+
+  @ApiProperty({ example: "JoahjGg#2" })
+  @IsString({ message: "Password must be string." })
+  @IsDefined({ message: "Password is required" })
+  @IsNotEmpty({ message: "Password cannot be empty." })
+  @MinLength(6, {
+    message: "Password must be atleast 6 character.",
+  })
+  @IsStrongPassword({
+    minUppercase: 2,
+    minLowercase: 2,
+    minLength: 6,
+    minSymbols: 1,
+    minNumbers: 1,
+  })
+  password!: string;
+}
+
+class ManualLoginDto {
+    @ApiProperty({ example: "johndoe@gmail.com" })
+  @IsString({ message: "Email must be string." })
+  @IsEmail({}, { message: "Pls enter valid email." })
+  @IsDefined({ message: "Email is required" })
+  @IsNotEmpty({ message: "Email cannot be empty." })
+  email!: string;
+
+  @ApiProperty({ example: "JoahjGg#2" })
+  @IsString({ message: "Password must be string." })
+  @IsDefined({ message: "Password is required" })
+  @IsNotEmpty({ message: "Password cannot be empty." })
+  @MinLength(6, {
+    message: "Password must be atleast 6 character.",
+  })
+  @IsStrongPassword({
+    minUppercase: 2,
+    minLowercase: 2,
+    minLength: 6,
+    minSymbols: 1,
+    minNumbers: 1,
+  })
+  password!: string;
+}
+
+export { GoogleLoginDto,ManualLoginDto,ManualSignupDto };

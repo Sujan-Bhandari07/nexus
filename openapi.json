@@ -1,17 +1,112 @@
 {
   "openapi": "3.0.0",
   "paths": {
-    "/": {
-      "get": {
-        "operationId": "AppController_getData",
+    "/auth/loginWithGoogle": {
+      "post": {
+        "description": "Login with google",
+        "operationId": "AuthController_loginWithGoogle",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login sucessfull ."
+          },
+          "500": {
+            "description": "Something went wrong."
+          }
+        },
+        "summary": "",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/manualLogin": {
+      "post": {
+        "description": "Manual login with email and password.",
+        "operationId": "AuthController_manualLogin",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successfull ."
+          },
+          "404": {
+            "description": "User not found."
+          },
+          "409": {
+            "description": "Invalid credentials."
+          }
+        },
+        "summary": "",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/manualSignUp": {
+      "post": {
+        "description": "Manual Signup with email,fullName and password.",
+        "operationId": "AuthController_manualSignUp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualSignupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signup successfull ."
+          },
+          "409": {
+            "description": "User already exist."
+          },
+          "500": {
+            "description": "Error with cloudinary and user creation."
+          }
+        },
+        "summary": "",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "description": "Logout from website.",
+        "operationId": "AuthController_logout",
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Logout successfull ."
           }
         },
+        "summary": "",
         "tags": [
-          "App"
+          "auth"
         ]
       }
     }
@@ -23,7 +118,12 @@
     "contact": {}
   },
   "tags": [],
-  "servers": [],
+  "servers": [
+    {
+      "url": "http://localhost:8000/api",
+      "description": "Development url"
+    }
+  ],
   "components": {
     "securitySchemes": {
       "bearer": {
@@ -32,6 +132,58 @@
         "type": "http"
       }
     },
-    "schemas": {}
+    "schemas": {
+      "GoogleLoginDto": {
+        "type": "object",
+        "properties": {
+          "firebaseToken": {
+            "type": "string",
+            "example": "sbjdbskjhdk-sbdjsb0-sj"
+          }
+        },
+        "required": [
+          "firebaseToken"
+        ]
+      },
+      "ManualLoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "johndoe@gmail.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "JoahjGg#2"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "ManualSignupDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "example": "John Doe"
+          },
+          "email": {
+            "type": "string",
+            "example": "johndoe@gmail.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "JoahjGg#2"
+          }
+        },
+        "required": [
+          "fullName",
+          "email",
+          "password"
+        ]
+      }
+    }
   }
 }

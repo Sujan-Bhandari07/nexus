@@ -1,12 +1,14 @@
-import { Inject, Injectable, InternalServerErrorException } from "@nestjs/common";
+import { ConflictException, Inject, Injectable, InternalServerErrorException, NotFoundException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { MediaClient } from "@nexus/medias";
 import { REDIS_CLIENT } from "@nexus/redis";
-import { IGoogleLogin } from "@nexus/shared";
+import { IGoogleLogin, IManualLogin, IManualSignUp } from "@nexus/shared";
 import { getAuth } from "firebase-admin/auth";
 import Redis from "ioredis";
 import { getFirebaseApp } from "./config/firebase";
 import { PrismaService } from "./prisma/prisma.service";
+import bcrypt from "bcrypt"
+import { defaultProfilePic } from "../static/default.profilepic";
 
 @Injectable()
 export class AppService {
@@ -26,6 +28,7 @@ export class AppService {
       },
     });
     if (!user) {
+
       user = await this.prisma.auth.create({
         data: {
           fullName: decoded.name,
@@ -48,4 +51,95 @@ export class AppService {
 
 
   }
+
+  async manualLogin(data:IManualLogin){
+
+    const{email,password}=data
+    const existingUser = await this.prisma.auth.findUnique({
+      where:{
+        email
+      }
+    })
+
+    if(!existingUser){
+      throw new  NotFoundException("User not found.")
+    }
+
+    const decrptedPassword= await bcrypt.compare(password,existingUser.password)
+
+    if(!decrptedPassword){
+throw new ConflictException("Pls provide the correct credentials.")
+    }
+
+
+    const token = await this.jwtService.signAsync({id:existingUser.id})
+    return{
+      token,
+      payload:{
+        fullName:existingUser.fullName,
+        email:existingUser.email,
+        profilePic:existingUser.profilePic,
+        id:existingUser.id
+
+      }
+    }
+
+
+  }
+
+
+  async manualSignUp(data:IManualSignUp){
+    const {email,password,fullName}=data
+    const existingUser = await this.prisma.auth.findUnique({
+      where:{
+        email
+      }
+    })
+    if(existingUser){
+      throw new ConflictException("User already exist.")
+    }
+    
+    const hashedPassword= await bcrypt.hash(password,10)
+    
+    const buffer = Buffer.from(
+      defaultProfilePic.split(',')[1],
+      'base64',
+    );
+    const base64String = `data:image/jpeg;base64,${buffer.toString('base64')}`;
+    
+    console.log(data,"data from service file")
+    const profilePic = await this.media.upload(base64String,"proflie")
+    if(!profilePic){
+      throw new InternalServerErrorException("Something went wrong with Media Service.")
+    }
+
+console.log("updated")
+
+
+    const newUser = await this.prisma.auth.create({
+      data:{
+        fullName,email,password:hashedPassword,profilePic:profilePic.url
+      }
+    })
+    if(!newUser){
+      throw new InternalServerErrorException("Couldnot creatre user.Pls try again")
+    }
+
+    const token = await this.jwtService.signAsync({id:newUser.id})
+    return{
+      token,
+      payload:{
+        fullName:newUser.fullName,
+        email:newUser.email,
+        profilePic:newUser.profilePic,
+        id:newUser.id
+      }
+    }
+
+
+
+  }
+
+
+ 
 }
