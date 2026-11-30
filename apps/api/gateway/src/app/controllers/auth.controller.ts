@@ -1,17 +1,40 @@
-import { Body, Controller, Inject, Post, Res } from "@nestjs/common";
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Post,
+  Req,
+  Res,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
 import { ClientProxy } from "@nestjs/microservices";
 import {
   ApiBody,
   ApiConflictResponse,
+  ApiCookieAuth,
   ApiInternalServerErrorResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { GoogleLoginDto, ManualLoginDto, ManualSignupDto } from "@nexus/shared";
+import {
+  GoogleLoginDto,
+  GUpdateProfileDto,
+  ManualLoginDto,
+  ManualSignupDto,
+  UpdateProfileDto,
+} from "@nexus/shared";
 import { Response } from "express";
-import { firstValueFrom } from "rxjs";
+import { buffer, firstValueFrom } from "rxjs";
+import { AuthGuard, IAuthReq } from "../guards/auth.guard";
+import { profile } from "console";
 
 @ApiTags("auth")
 @Controller("auth")
@@ -21,10 +44,20 @@ export class AuthController {
   ) {}
 
   @Post("loginWithGoogle")
-  @ApiOperation({ description: "Login with google" })
-  @ApiOkResponse({ description: "Login sucessfull ." })
-  @ApiInternalServerErrorResponse({ description: "Something went wrong." })
+  @ApiOperation({
+    summary: "Login with Google",
+    description:
+      "Authenticates a user using a Firebase Google ID token. Creates a new account if the user does not already exist and returns an access token with user details.",
+  })
   @ApiBody({ type: GoogleLoginDto })
+  @ApiResponse({
+    status: 201,
+    description: "Google authentication successful.",
+  })
+  @ApiResponse({
+    status: 401,
+    description: "Invalid or expired Firebase token.",
+  })
   async loginWithGoogle(
     @Body() data: GoogleLoginDto,
     @Res({ passthrough: true }) res: Response,
@@ -41,11 +74,24 @@ export class AuthController {
   }
 
   @Post("manualLogin")
-  @ApiOperation({ description: "Manual login with email and password." })
-  @ApiOkResponse({ description: "Login successfull ." })
-  @ApiNotFoundResponse({ description: "User not found." })
-  @ApiConflictResponse({ description: "Invalid credentials." })
+  @ApiOperation({
+    summary: "Login with email and password",
+    description:
+      "Authenticates an existing user using their registered email address and password.",
+  })
   @ApiBody({ type: ManualLoginDto })
+  @ApiResponse({
+    status: 201,
+    description: "Login successful. Returns JWT token and user profile.",
+  })
+  @ApiResponse({
+    status: 404,
+    description: "User not found.",
+  })
+  @ApiResponse({
+    status: 409,
+    description: "Invalid login credentials.",
+  })
   async manualLogin(
     @Body() data: ManualLoginDto,
     @Res({ passthrough: true }) res: Response,
@@ -63,14 +109,23 @@ export class AuthController {
 
   @Post("manualSignUp")
   @ApiOperation({
-    description: "Manual Signup with email,fullName and password.",
-  })
-  @ApiOkResponse({ description: "Signup successfull ." })
-  @ApiConflictResponse({ description: "User already exist." })
-  @ApiInternalServerErrorResponse({
-    description: "Error with cloudinary and user creation.",
+    summary: "Register a new user",
+    description:
+      "Creates a new user account using full name, email and password. Hashes the password, uploads a default profile picture and returns a JWT token.",
   })
   @ApiBody({ type: ManualSignupDto })
+  @ApiResponse({
+    status: 201,
+    description: "User registered successfully.",
+  })
+  @ApiResponse({
+    status: 409,
+    description: "An account with this email already exists.",
+  })
+  @ApiResponse({
+    status: 500,
+    description: "User registration or media upload failed.",
+  })
   async manualSignUp(
     @Body() data: ManualSignupDto,
     @Res({ passthrough: true }) res: Response,
@@ -87,10 +142,9 @@ export class AuthController {
   }
 
   @Post("logout")
-  
   @ApiOperation({
     description: "Logout from Nexus.",
-    summary:"Logout."
+    summary: "Logout.",
   })
   @ApiOkResponse({ description: "Logout successfull ." })
   async logout(@Res({ passthrough: true }) res: Response) {
@@ -99,5 +153,62 @@ export class AuthController {
       success: true,
       message: "Logout successfull",
     };
+  }
+
+  @Get("getProfile")
+  @ApiCookieAuth()
+  @ApiOperation({
+    summary: "Get user profile",
+    description:
+      "Retrieves a user's profile information using their unique user ID. The password field is excluded from the response.",
+  })
+  @UseGuards(AuthGuard)
+  async getProfile(@Req() req: IAuthReq) {
+    return firstValueFrom(this.authClient.send("getProfile", { id: req.user }));
+  }
+
+  @Post("updateProfile")
+  @ApiOperation({
+    summary: "Update user profile",
+    description:
+      "Updates the user's full name, password or profile picture. Only the provided fields are updated. The password is hashed before storage and excluded from the response.",
+  })
+  @ApiBody({ type: GUpdateProfileDto })
+  @ApiResponse({
+    status: 200,
+    description: "User profile updated successfully.",
+  })
+  @ApiResponse({
+    status: 404,
+    description: "User not found.",
+  })
+  @ApiResponse({
+    status: 500,
+    description: "Media service failed to upload the profile picture.",
+  })
+  @ApiCookieAuth()
+  @UseGuards(AuthGuard)
+  @UseInterceptors(
+    FileInterceptor("profilePic", {
+      limits: { fileSize: 5 * 1024 * 1024 },
+      fileFilter: (_req, file, cb) =>
+        file.mimetype.startsWith("image/")
+          ? cb(null, true)
+          : cb(new BadRequestException("Only image files are allowed"), false),
+    }),
+  )
+  async updateProfile(
+    @Body() data: GUpdateProfileDto,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    const image = file.buffer;
+    const pp = image.toString("base64");
+
+    return firstValueFrom(
+      this.authClient.send("updateProfile", {
+        ...data,
+        ...(file && { profilePic: pp }),
+      }),
+    );
   }
 }

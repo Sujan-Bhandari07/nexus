@@ -3,7 +3,7 @@
   "paths": {
     "/auth/loginWithGoogle": {
       "post": {
-        "description": "Login with google",
+        "description": "Authenticates a user using a Firebase Google ID token. Creates a new account if the user does not already exist and returns an access token with user details.",
         "operationId": "AuthController_loginWithGoogle",
         "parameters": [],
         "requestBody": {
@@ -17,14 +17,14 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Login sucessfull ."
+          "201": {
+            "description": "Google authentication successful."
           },
-          "500": {
-            "description": "Something went wrong."
+          "401": {
+            "description": "Invalid or expired Firebase token."
           }
         },
-        "summary": "",
+        "summary": "Login with Google",
         "tags": [
           "auth"
         ]
@@ -32,7 +32,7 @@
     },
     "/auth/manualLogin": {
       "post": {
-        "description": "Manual login with email and password.",
+        "description": "Authenticates an existing user using their registered email address and password.",
         "operationId": "AuthController_manualLogin",
         "parameters": [],
         "requestBody": {
@@ -46,17 +46,17 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Login successfull ."
+          "201": {
+            "description": "Login successful. Returns JWT token and user profile."
           },
           "404": {
             "description": "User not found."
           },
           "409": {
-            "description": "Invalid credentials."
+            "description": "Invalid login credentials."
           }
         },
-        "summary": "",
+        "summary": "Login with email and password",
         "tags": [
           "auth"
         ]
@@ -64,7 +64,7 @@
     },
     "/auth/manualSignUp": {
       "post": {
-        "description": "Manual Signup with email,fullName and password.",
+        "description": "Creates a new user account using full name, email and password. Hashes the password, uploads a default profile picture and returns a JWT token.",
         "operationId": "AuthController_manualSignUp",
         "parameters": [],
         "requestBody": {
@@ -78,17 +78,17 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Signup successfull ."
+          "201": {
+            "description": "User registered successfully."
           },
           "409": {
-            "description": "User already exist."
+            "description": "An account with this email already exists."
           },
           "500": {
-            "description": "Error with cloudinary and user creation."
+            "description": "User registration or media upload failed."
           }
         },
-        "summary": "",
+        "summary": "Register a new user",
         "tags": [
           "auth"
         ]
@@ -96,7 +96,7 @@
     },
     "/auth/logout": {
       "post": {
-        "description": "Logout from website.",
+        "description": "Logout from Nexus.",
         "operationId": "AuthController_logout",
         "parameters": [],
         "responses": {
@@ -104,7 +104,65 @@
             "description": "Logout successfull ."
           }
         },
-        "summary": "",
+        "summary": "Logout.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/getProfile": {
+      "get": {
+        "description": "Retrieves a user's profile information using their unique user ID. The password field is excluded from the response.",
+        "operationId": "AuthController_getProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Get user profile",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/updateProfile": {
+      "post": {
+        "description": "Updates the user's full name, password or profile picture. Only the provided fields are updated. The password is hashed before storage and excluded from the response.",
+        "operationId": "AuthController_updateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GUpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User profile updated successfully."
+          },
+          "404": {
+            "description": "User not found."
+          },
+          "500": {
+            "description": "Media service failed to upload the profile picture."
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Update user profile",
         "tags": [
           "auth"
         ]
@@ -130,6 +188,11 @@
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "type": "http"
+      },
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "token"
       }
     },
     "schemas": {
@@ -182,6 +245,26 @@
           "fullName",
           "email",
           "password"
+        ]
+      },
+      "GUpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "shahj-snjbs-ssnj"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "John Doe"
+          },
+          "password": {
+            "type": "string",
+            "example": "JoahjGg#2"
+          }
+        },
+        "required": [
+          "id"
         ]
       }
     }

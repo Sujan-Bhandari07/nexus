@@ -14,4 +14,15 @@ interface IManualSignUp{
     fullName:string
     
 }
-export {IGoogleLogin,IManualLogin,IManualSignUp}
+
+interface IGetProfile{
+    id:string
+}
+
+interface IUpdateProfile{
+    id:string
+    fullName?:string
+    password?:string
+    profilePic?:string
+}
+export {IGoogleLogin,IManualLogin,IManualSignUp,IGetProfile,IUpdateProfile}

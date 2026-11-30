@@ -2,11 +2,12 @@ import {
   IsDefined,
   IsEmail,
   IsNotEmpty,
+  IsOptional,
   IsString,
   IsStrongPassword,
   MinLength,
 } from "class-validator";
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 class GoogleLoginDto {
   @ApiProperty({ example: "sbjdbskjhdk-sbdjsb0-sj" })
   @IsString({ message: "Firebase token must be string." })
@@ -16,7 +17,6 @@ class GoogleLoginDto {
 }
 class ManualSignupDto {
   @ApiProperty({ example: "John Doe" })
-  
   @IsString({ message: "Fullname must be string." })
   @IsDefined({ message: "Fullname is required" })
   @IsNotEmpty({ message: "Fullname cannot be empty." })
@@ -47,7 +47,7 @@ class ManualSignupDto {
 }
 
 class ManualLoginDto {
-    @ApiProperty({ example: "johndoe@gmail.com" })
+  @ApiProperty({ example: "johndoe@gmail.com" })
   @IsString({ message: "Email must be string." })
   @IsEmail({}, { message: "Pls enter valid email." })
   @IsDefined({ message: "Email is required" })
@@ -71,4 +71,85 @@ class ManualLoginDto {
   password!: string;
 }
 
-export { GoogleLoginDto,ManualLoginDto,ManualSignupDto };
+class GetProfileDto {
+  @ApiProperty({ example: "shahj-snjbs-ssnj" })
+  @IsString({ message: "ID must be string." })
+  @IsDefined({ message: "ID is required" })
+  @IsNotEmpty({ message: "ID cannot be empty." })
+  id!: string;
+}
+
+class UpdateProfileDto {
+
+  @IsString({ message: "ID must be string." })
+  @IsDefined({ message: "ID is required" })
+  @IsNotEmpty({ message: "ID cannot be empty." })
+  id!: string;
+
+
+  @IsString({ message: "Fullname must be string." })
+  @IsOptional({ message: "Updating Fullname is optional." })
+  @IsNotEmpty({ message: "Fullname cannot be empty." })
+  fullName?: string;
+
+
+  @IsOptional({ message: "Updating Profile Pic is optional." })
+  @IsString({ message: "Profile Pic must be string." })
+  @IsNotEmpty({ message: "Profile Pic cannot be empty." })
+  profilePic?: string;
+
+
+  @IsOptional()
+  @IsString({ message: "Password must be string." })
+  @IsNotEmpty({ message: "Password cannot be empty." })
+  @MinLength(6, {
+    message: "Password must be atleast 6 character.",
+  })
+  @IsStrongPassword({
+    minUppercase: 2,
+    minLowercase: 2,
+    minLength: 6,
+    minSymbols: 1,
+    minNumbers: 1,
+  })
+  password?: string;
+}
+class GUpdateProfileDto {
+    @ApiProperty({ example: "shahj-snjbs-ssnj" })
+  @IsString({ message: "ID must be string." })
+  @IsDefined({ message: "ID is required" })
+  @IsNotEmpty({ message: "ID cannot be empty." })
+  id!: string;
+
+  @ApiPropertyOptional({ example: "John Doe" })
+  @IsString({ message: "Fullname must be string." })
+  @IsOptional({ message: "Updating Fullname is optional." })
+  @IsNotEmpty({ message: "Fullname cannot be empty." })
+  fullName?: string;
+
+
+  @ApiPropertyOptional({ example: "JoahjGg#2" })
+  @IsOptional()
+  @IsString({ message: "Password must be string." })
+  @IsNotEmpty({ message: "Password cannot be empty." })
+  @MinLength(6, {
+    message: "Password must be atleast 6 character.",
+  })
+  @IsStrongPassword({
+    minUppercase: 2,
+    minLowercase: 2,
+    minLength: 6,
+    minSymbols: 1,
+    minNumbers: 1,
+  })
+  password?: string;
+}
+
+export {
+  GoogleLoginDto,
+  ManualLoginDto,
+  ManualSignupDto,
+  GetProfileDto,
+  UpdateProfileDto,
+  GUpdateProfileDto
+};
