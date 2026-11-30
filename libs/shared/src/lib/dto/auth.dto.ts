@@ -16,6 +16,7 @@ class GoogleLoginDto {
 }
 class ManualSignupDto {
   @ApiProperty({ example: "John Doe" })
+  
   @IsString({ message: "Fullname must be string." })
   @IsDefined({ message: "Fullname is required" })
   @IsNotEmpty({ message: "Fullname cannot be empty." })

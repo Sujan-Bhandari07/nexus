@@ -87,8 +87,10 @@ export class AuthController {
   }
 
   @Post("logout")
+  
   @ApiOperation({
-    description: "Logout from website.",
+    description: "Logout from Nexus.",
+    summary:"Logout."
   })
   @ApiOkResponse({ description: "Logout successfull ." })
   async logout(@Res({ passthrough: true }) res: Response) {
