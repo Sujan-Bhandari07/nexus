@@ -1,4 +1,4 @@
-<div align="center">
+ <div align="center">
 
 # Nexus
 
@@ -31,7 +31,7 @@ An AI-powered Team Operating System built with an Nx monorepo, Next.js, and Nest
 ---
 
 > [!NOTE]
-> 🚧 **Entering active development.** Architectural decisions, database design planning, and core feature planning are established, and implementation is beginning. Nexus is not production-ready, and every feature below is a planned design goal rather than a shipped capability.
+> 🚧 **Entering active development.** Architectural decisions, database design planning, and core feature planning are established. The Auth service APIs have been implemented and tested, and development of the remaining infrastructure and services is ongoing. Nexus is not production-ready.
 
 ## 📖 About
 
@@ -39,7 +39,7 @@ Nexus is a Team Operating System that brings organizations, workspaces, teams, p
 
 The backend consists of ten NestJS applications: AI, Auth, Chat, Gateway, Organization, Payment, Project, Task, Media, and Notification. They live in a single Nx monorepo alongside shared libraries and communicate through RabbitMQ where appropriate. Each domain uses the database that fits its data: Neon PostgreSQL with Prisma for relational data, and MongoDB for chat, notifications, and LangGraph long-term memory.
 
-Clients reach the platform through the Gateway over **REST and GraphQL**, with **Swagger / OpenAPI** documentation for the REST surface. The AI service uses **LLMs** orchestrated with LangChain and LangGraph, and plans to expose and consume tools through the **Model Context Protocol (MCP)**.
+Clients reach the platform through the Gateway over **REST and GraphQL**, with **Swagger / OpenAPI** documentation for the REST surface. The REST API documentation is maintained in the `openapi.json` file located in the root directory. The AI service uses **LLMs** orchestrated with LangChain and LangGraph, and plans to expose and consume tools through the **Model Context Protocol (MCP)**.
 
 ## ✨ Features
 
@@ -51,13 +51,13 @@ Clients reach the platform through the Gateway over **REST and GraphQL**, with *
 | ✅ **Tasks** | Assignment, statuses, priorities, and deadlines | 📐 Planned |
 | 💬 **Chat** | Team communication | 📐 Planned |
 | 🔔 **Notifications** | User and activity notifications | 📐 Planned |
-| 🔐 **Auth and access control** | Authentication, authorization, and role-based permissions | 📐 Planned |
+| 🔐 **Auth and access control** | Authentication and authorization APIs implemented and tested | ✅ Completed |
 | 💳 **Payments** | Payments and subscription management | 📐 Planned |
 | 🖼️ **Media** | Media upload and management | 📐 Planned |
 | 🤖 **AI assistance** | LLM-powered productivity support with long-term memory | 📐 Planned |
 | 🔌 **MCP integration** | Model Context Protocol server and client support, so AI agents can use Nexus data and actions as tools and connect to external tools | 📐 Planned |
 | 🧬 **GraphQL API** | Flexible, typed querying of organizations, projects, and tasks alongside REST | 📐 Planned |
-| 📚 **Swagger / OpenAPI docs** | Interactive, auto-generated documentation for REST endpoints | 📐 Planned |
+| 📚 **Swagger / OpenAPI docs** | REST API documentation maintained in the root `openapi.json` file | ✅ Available |
 
 ## 🧰 Tech Stack
 
@@ -78,7 +78,7 @@ Clients reach the platform through the Gateway over **REST and GraphQL**, with *
 ## 🏗️ Architecture
 
 > [!IMPORTANT]
-> The diagram shows the **designed architecture**, not implemented services. Which relational services use PostgreSQL will be confirmed during schema design.
+> The diagram shows the designed architecture. The Auth service APIs have been implemented and tested, while the remaining services and integrations are under development. Which relational services use PostgreSQL will be confirmed during schema design.
 
 ```mermaid
 flowchart LR
@@ -148,7 +148,7 @@ Solid arrows show request flow and data access. Dotted arrows show Redis usage. 
 | Service | Responsibility |
 | --- | --- |
 | **Gateway** | Single client-facing entry point; exposes REST (documented with Swagger / OpenAPI) and GraphQL, and routes requests to backend services |
-| **Auth** | Authentication and authorization |
+| **Auth** | Authentication and authorization (APIs implemented and tested) |
 | **Organization** | Organizations, workspaces, teams, and memberships |
 | **Project** | Project management within organizations and workspaces |
 | **Task** | Task management, including assignment and tracking |
@@ -170,6 +170,12 @@ Detailed APIs, events, and contracts will be documented as each service is imple
 
 All interfaces are planned to sit behind the Gateway and respect the same authentication and role-based access rules.
 
+### 📚 REST API Documentation
+
+The REST API documentation for Nexus is available in the **[`openapi.json`](./openapi.json)** file located in the root directory of the repository.
+
+This file contains the OpenAPI specification for the REST API endpoints and can be used with Swagger UI, Postman, or other OpenAPI-compatible tools.
+
 ### Database strategy
 
 | Database | Used for | Why |
@@ -181,35 +187,37 @@ Prisma is the ORM for PostgreSQL. A service owns its data: other services reach 
 
 ## 📁 Project Structure
 
-The tree is **illustrative**: it shows the services and shared libraries decided for the project, not exact directory names.
+The project is organized into an Nx monorepo containing ten backend services under `apps/api` and the Next.js frontend under `apps/web`, alongside shared libraries.
 
 ```text
 nexus/
-├── backend services
-│   ├── ai                            # LLM, LangChain, LangGraph, MCP
-│   ├── auth
-│   ├── chat
-│   ├── gateway                       # REST, GraphQL, Swagger
-│   ├── organization
-│   ├── payment
-│   ├── project
-│   ├── task
-│   ├── media
-│   └── notification
-├── shared libraries
+├── apps/
+│   ├── api/
+│   │   ├── ai
+│   │   ├── auth
+│   │   ├── chat
+│   │   ├── gateway
+│   │   ├── organization
+│   │   ├── payment
+│   │   ├── project
+│   │   ├── task
+│   │   ├── media
+│   │   └── notification
+│   └── web/                          # Next.js frontend
+├── libs/
 │   ├── db (MongoDB)                  # Shared MongoDB infrastructure
-│   ├── gateway filters               # Gateway exception handling
-│   ├── services exception filters    # Shared service exception handling
-│   ├── media                         # Shared media functionality
-│   ├── redis                         # Shared Redis integration
-│   └── shared                        # DTOs, interfaces, types, contracts
-└── frontend (Next.js)
+│   ├── gateway filters                # Gateway exception handling
+│   ├── services exception filters     # Shared service exception handling
+│   ├── media                          # Shared media functionality
+│   ├── redis                          # Shared Redis integration
+│   └── shared                         # DTOs, interfaces, types, contracts
+└── openapi.json                       # REST API documentation
 ```
 
 ## 🚀 Getting Started
 
 > [!NOTE]
-> Implementation is just beginning, so there is no stable, runnable release yet. Prerequisites, installation steps, environment variables, and run commands will be documented here as the foundational infrastructure is implemented.
+> Implementation is ongoing. Prerequisites, installation steps, environment variables, and run commands will be documented here as the foundational infrastructure is implemented.
 
 In the meantime you can clone the repository to follow progress, review the architecture and roadmap, or open an issue with questions or ideas.
 
@@ -217,10 +225,11 @@ In the meantime you can clone the repository to follow progress, review the arch
 
 - [x] 🧭 Architecture and core feature planning
 - [x] 🗄️ Database technology selection and domain database strategy
+- [x] 🔐 Auth service APIs implementation and testing
+- [x] 📚 REST API OpenAPI documentation
 - [ ] 🧱 Database schema design and implementation
 - [ ] ⚙️ Nx infrastructure and backend foundational setup
-- [ ] 🔐 Authentication and API Gateway
-- [ ] 📚 Swagger / OpenAPI documentation for REST endpoints
+- [ ] 🔐 Authentication integration with the API Gateway
 - [ ] 🧬 GraphQL API layer
 - [ ] 🏢 Organization and membership management
 - [ ] 📁 Core project and task management
