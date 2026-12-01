@@ -1,4 +1,4 @@
- <div align="center">
+<div align="center">
 
 # Nexus
 
@@ -217,9 +217,55 @@ nexus/
 ## 🚀 Getting Started
 
 > [!NOTE]
-> Implementation is ongoing. Prerequisites, installation steps, environment variables, and run commands will be documented here as the foundational infrastructure is implemented.
+> Nexus is actively under development. The Auth service APIs have been implemented and tested, while the remaining services and platform integrations are being developed.
 
-In the meantime you can clone the repository to follow progress, review the architecture and roadmap, or open an issue with questions or ideas.
+Clone the repository and install the dependencies from the root directory:
+
+```bash
+git clone https://github.com/your-username/nexus.git
+cd nexus
+npm install
+```
+
+Individual services can be started using the commands listed in the [Development Commands](#️-development-commands) section. Prerequisites, environment variables, database configuration, and full setup instructions will be documented as the project progresses.
+
+## 🛠️ Development Commands
+
+Nexus uses Nx to manage and run its applications from the root of the monorepo. Each backend microservice and the frontend can be started independently using the npm scripts defined in the root `package.json`.
+
+### Running services
+
+| Command | Service |
+| --- | --- |
+| `npm run dev:gateway` | API Gateway |
+| `npm run dev:auth` | Auth |
+| `npm run dev:organization` | Organization |
+| `npm run dev:project` | Project |
+| `npm run dev:task` | Task |
+| `npm run dev:payment` | Payment |
+| `npm run dev:media` | Media |
+| `npm run dev:chat` | Chat |
+| `npm run dev:notification` | Notification |
+| `npm run dev:ai` | AI |
+| `npm run dev:web` | Next.js frontend |
+
+### Prisma commands
+
+Each relational service maintains its own Prisma configuration and database schema.
+
+| Service | Migration | Generate Client |
+| --- | --- | --- |
+| **Auth** | `npm run auth:migrate` | `npm run auth:generate` |
+| **AI** | `npm run ai:migrate` | `npm run ai:generate` |
+| **Payment** | `npm run payment:migrate` | `npm run payment:generate` |
+| **Project** | `npm run project:migrate` | `npm run project:generate` |
+| **Task** | `npm run task:migrate` | `npm run task:generate` |
+| **Organization** | `npm run organization:migrate` | `npm run organization:generate` |
+
+- **Migration:** Creates and applies database migrations during development.
+- **Generate:** Generates the Prisma Client based on the respective service's schema.
+
+All commands are executed from the root directory of the Nx monorepo.
 
 ## 🗺️ Roadmap
 
