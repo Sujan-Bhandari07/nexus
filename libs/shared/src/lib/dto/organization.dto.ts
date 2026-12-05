@@ -1,9 +1,10 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import {
   IsBoolean,
   IsDefined,
   IsEmail,
   IsNotEmpty,
+  IsOptional,
   IsString,
   IsUUID,
   MaxLength,
@@ -12,7 +13,10 @@ import {
   ICreateOrganization,
   IDeleteOrganizationById,
   IGetOrganizationById,
-  ISuspendOrganizationById,
+  IOrganizationLogoUpdate,
+  IOrganizationUpdate,
+  IToggleSuspendOrganizationById,
+  IUpdateAdmin,
 } from "../interface/organization.interface";
 
 class GCreateOrganizationDto {
@@ -23,7 +27,7 @@ class GCreateOrganizationDto {
   @MaxLength(70, { message: "Pls provide shorter organization name." })
   organizationName!: string;
 
-  @ApiProperty({ example: "organization1@email.com" })
+  @ApiProperty({ example: "organization1@gmail.com" })
   @IsEmail({}, { message: "Pls provide valid email." })
   @IsDefined({ message: "Organization email  is required" })
   @IsNotEmpty({ message: "Organization email  cannot be empty." })
@@ -75,7 +79,7 @@ class DeleteOrganizationByIdDto implements IDeleteOrganizationById {
   organizationId!: string;
 }
 
-class SuspendOrganizationByIdDto implements ISuspendOrganizationById {
+class ToggleSuspendOrganizationByIdDto implements IToggleSuspendOrganizationById {
   @ApiProperty({ example: "550e8400-e29b-41d4-a716-446655440000" })
   @IsUUID("4", { message: "Organization Id  must be uuid." })
   @IsDefined({ message: "Organization Id  is required" })
@@ -89,10 +93,75 @@ class SuspendOrganizationByIdDto implements ISuspendOrganizationById {
   value!: boolean;
 }
 
+class UpdateOrganizationDto implements IOrganizationUpdate {
+  @ApiPropertyOptional({ example: "Sutra.." })
+  @IsOptional({ message: "Organization name  is optional." })
+  @IsString({ message: "Organization name  must be string." })
+  @IsNotEmpty({ message: "Organization name  cannot be empty." })
+  @MaxLength(70, { message: "Pls provide shorter organization name." })
+  organizationName?: string;
+
+  @ApiPropertyOptional({ example: "Sutra is an ai powered ..." })
+  @IsOptional({ message: "Organization description  is optional." })
+  @IsString({ message: "Organization description  must be string." })
+  @IsNotEmpty({ message: "Organization description  cannot be empty." })
+  description?: string;
+
+  @ApiPropertyOptional({ example: "Sutra is wealth.." })
+  @IsOptional({ message: "Organization slogan  is optional." })
+  @IsString({ message: "Organization slogan  must be string." })
+  @IsNotEmpty({ message: "Organization slogan  cannot be empty." })
+  @MaxLength(90, { message: "Pls provide shorter slogan(90 character)." })
+  slogan?: string;
+  @ApiProperty({ example: "550e8400-e29b-41d4-a716-446655440000" })
+  @IsUUID("4", { message: "Organization Id  must be uuid." })
+  @IsDefined({ message: "Organization Id  is required" })
+  @IsNotEmpty({ message: "Organization Id  cannot be empty." })
+  organizationId!: string;
+}
+
+class SUpdateOrganizationLogoDto implements IOrganizationLogoUpdate {
+  @ApiProperty({ example: "550e8400-e29b-41d4-a716-446655440000" })
+  @IsUUID("4", { message: "Organization Id  must be uuid." })
+  @IsDefined({ message: "Organization Id  is required" })
+  @IsNotEmpty({ message: "Organization Id  cannot be empty." })
+  organizationId!: string;
+
+  @ApiProperty({ example: "logo.png" })
+  @IsString({ message: "Organization logo  must be string." })
+  @IsDefined({ message: "Organization logo  is required" })
+  @IsNotEmpty({ message: "Organization logo  cannot be empty." })
+  logo!: string;
+}
+class GUpdateOrganizationLogoDto {
+  @ApiProperty({ example: "550e8400-e29b-41d4-a716-446655440000" })
+  @IsUUID("4", { message: "Organization Id  must be uuid." })
+  @IsDefined({ message: "Organization Id  is required" })
+  @IsNotEmpty({ message: "Organization Id  cannot be empty." })
+  organizationId!: string;
+}
+
+class UpdateOrganizationAdminDto implements IUpdateAdmin {
+  @ApiProperty({ example: "550e8400-e29b-41d4-a716-446655440000" })
+  @IsUUID("4", { message: "New Admin Id  must be uuid." })
+  @IsDefined({ message: "New Admin Id  is required" })
+  @IsNotEmpty({ message: "New Admin Id  cannot be empty." })
+  newAdminID!: string;
+  @ApiProperty({ example: "550e8400-e29b-41d4-a716-446655440000" })
+  @IsUUID("4", { message: "Organization Id  must be uuid." })
+  @IsDefined({ message: "Organization Id  is required" })
+  @IsNotEmpty({ message: "Organization Id  cannot be empty." })
+  organizationID!: string;
+}
+
 export {
   GCreateOrganizationDto,
-  SuspendOrganizationByIdDto,
+  ToggleSuspendOrganizationByIdDto,
   SCreateOrganizationDto,
   GetOrganizationByIdDto,
-  DeleteOrganizationByIdDto
+  DeleteOrganizationByIdDto,
+  UpdateOrganizationAdminDto,
+  GUpdateOrganizationLogoDto,
+  SUpdateOrganizationLogoDto,
+  UpdateOrganizationDto,
 };

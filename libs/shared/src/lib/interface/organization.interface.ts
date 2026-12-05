@@ -10,7 +10,7 @@ interface IGetOrganizationById{
     organizationId:string
 }
 
-interface ISuspendOrganizationById{
+interface IToggleSuspendOrganizationById{
     organizationId:string,
     value:boolean
 }
@@ -19,6 +19,19 @@ interface IDeleteOrganizationById{
 }
 
 
+type TypeOrganizationUpdate = Partial<Pick<ICreateOrganization,"organizationName"|"slogan"|"description">>
+type TypeOrganizationLogoUpdate=Pick<ICreateOrganization,"logo">
+interface IOrganizationUpdate extends TypeOrganizationUpdate{
+    organizationId:string
+}
+interface IOrganizationLogoUpdate extends TypeOrganizationLogoUpdate{
+    organizationId:string
+}
+interface IUpdateAdmin {
+    newAdminID:string,
+    organizationID:string
+}
 
 
-export{ICreateOrganization,IGetOrganizationById,ISuspendOrganizationById,IDeleteOrganizationById}
+
+export{ICreateOrganization,IGetOrganizationById,IToggleSuspendOrganizationById,IDeleteOrganizationById,IOrganizationUpdate,IOrganizationLogoUpdate,IUpdateAdmin}
