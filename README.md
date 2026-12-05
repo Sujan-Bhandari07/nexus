@@ -189,28 +189,7 @@ This file contains the OpenAPI specification for the REST API endpoints and can 
 | **Neon PostgreSQL** | All application data for Auth, Organization, Project, Task, Payment, and AI | Structured relationships, integrity, constraints, and transactional consistency |
 | **MongoDB** | Chat data, notification data, and LangGraph long-term memory | Document-oriented storage suits these data shapes |
 
-The Media service uses no database. Prisma is the ORM for PostgreSQL, and each relational service maintains its own schema and generated client. A service owns its data: other services reach it through the owning service's API or messaging contracts, never through direct database access.
-
-### Organization service
-
-The Organization service is the source of truth for tenancy and membership. Its design follows these rules:
-
-- **No foreign keys across services.** Auth owns users, so the Organization service stores `userId` as a plain UUID string and never reads the Auth database.
-- **Two role levels.** Organization roles (`OWNER`, `ADMIN`, `MEMBER`) are separate from team roles (`LEAD`, `MEMBER`).
-- **Teams belong to workspaces, workspaces belong to organizations.** Team membership references the organization membership, so a team member always belongs to the organization.
-- **Secure invitations.** Invitations are tokenized and expiring, and only a hash of the token is stored.
-- **Soft delete for organizations**, since other services reference `organizationId` through events.
-
-| Model | Purpose |
-| --- | --- |
-| `Organization` | Tenant profile, slug, settings, and soft-delete state |
-| `OrganizationMember` | Links an Auth user to an organization with an organization role |
-| `Workspace` | A workspace within an organization |
-| `Team` | A team within a workspace |
-| `TeamMember` | Links an organization member to a team with a team role |
-| `Invitation` | Pending, accepted, revoked, or expired invitations by email |
-
-Planned RabbitMQ events: `organization.created`, `member.added`, `member.removed`, `invitation.created`, and `invitation.accepted`.
+Prisma is the ORM for PostgreSQL. A service owns its data: other services reach it through the owning service's API or messaging contracts, never through direct database access.
 
 ## 📁 Project Structure
 
