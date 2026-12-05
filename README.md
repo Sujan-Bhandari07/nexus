@@ -31,13 +31,15 @@ An AI-powered Team Operating System built with an Nx monorepo, Next.js, and Nest
 ---
 
 > [!NOTE]
-> 🚧 **Entering active development.** Architectural decisions, database design planning, and core feature planning are established. The Auth service APIs have been implemented and tested, and development of the remaining infrastructure and services is ongoing. Nexus is not production-ready.
+> 🚧 **Entering active development.** Architectural decisions, database design, and core feature planning are established. The Auth service APIs have been implemented and tested, and the **Organization service is currently being built**. Development of the remaining infrastructure and services is ongoing. Nexus is not production-ready.
 
 ## 📖 About
 
 Nexus is a Team Operating System that brings organizations, workspaces, teams, projects, tasks, communication, and AI-powered assistance into one multi-organization SaaS platform. Instead of spreading people management, work tracking, and conversation across disconnected tools, Nexus aims to keep them in a single, consistent system.
 
-The backend consists of ten NestJS applications: AI, Auth, Chat, Gateway, Organization, Payment, Project, Task, Media, and Notification. They live in a single Nx monorepo alongside shared libraries and communicate through RabbitMQ where appropriate. Each domain uses the database that fits its data: Neon PostgreSQL with Prisma for relational data, and MongoDB for chat, notifications, and LangGraph long-term memory.
+The backend consists of ten NestJS applications: AI, Auth, Chat, Gateway, Organization, Payment, Project, Task, Media, and Notification. They live in a single Nx monorepo alongside shared libraries and communicate through RabbitMQ where appropriate.
+
+Each domain uses the database that fits its data. **MongoDB is used only for Chat, Notification, and the AI service's LangGraph long-term memory. The Media service uses no database. Every other service uses Neon PostgreSQL with Prisma.**
 
 Clients reach the platform through the Gateway over **REST and GraphQL**, with **Swagger / OpenAPI** documentation for the REST surface. The REST API documentation is maintained in the `openapi.json` file located in the root directory. The AI service uses **LLMs** orchestrated with LangChain and LangGraph, and plans to expose and consume tools through the **Model Context Protocol (MCP)**.
 
@@ -45,8 +47,8 @@ Clients reach the platform through the Gateway over **REST and GraphQL**, with *
 
 | Feature | Description | Status |
 | --- | --- | --- |
-| 🏢 **Organizations** | Multi-organization support, profiles, settings, and invitations | 📐 Planned |
-| 🗂️ **Workspaces and teams** | Workspaces per organization, teams, memberships, and roles | 📐 Planned |
+| 🏢 **Organizations** | Multi-organization support, profiles, settings, and invitations | 🚧 In progress |
+| 🗂️ **Workspaces and teams** | Workspaces per organization, teams, memberships, and roles | 🚧 In progress |
 | 📁 **Projects** | Project creation, ownership, members, and progress tracking | 📐 Planned |
 | ✅ **Tasks** | Assignment, statuses, priorities, and deadlines | 📐 Planned |
 | 💬 **Chat** | Team communication | 📐 Planned |
@@ -78,14 +80,14 @@ Clients reach the platform through the Gateway over **REST and GraphQL**, with *
 ## 🏗️ Architecture
 
 > [!IMPORTANT]
-> The diagram shows the designed architecture. The Auth service APIs have been implemented and tested, while the remaining services and integrations are under development. Which relational services use PostgreSQL will be confirmed during schema design.
+> The diagram shows the designed architecture. The Auth service APIs have been implemented and tested, the Organization service is in progress, and the remaining services and integrations are under development.
 
 ```mermaid
 flowchart LR
     Client["Next.js Frontend"]
     Gateway["API Gateway<br/>REST + GraphQL<br/>Swagger docs"]
 
-    subgraph Relational["Relational domain services"]
+    subgraph Relational["PostgreSQL services (Prisma)"]
         Auth["Auth"]
         Org["Organization"]
         Project["Project"]
@@ -93,20 +95,20 @@ flowchart LR
         Payment["Payment"]
     end
 
-    subgraph Document["Document-oriented services"]
+    subgraph Document["MongoDB services"]
         Chat["Chat"]
         Notification["Notification"]
-        AI["AI Service"]
     end
 
-    Media["Media Service"]
-
     subgraph AIStack["AI layer"]
+        AI["AI Service"]
         LC["LangChain"]
         LG["LangGraph"]
         LLM["LLM providers"]
         MCP["MCP server / client"]
     end
+
+    Media["Media Service<br/>(no database)"]
 
     ExtTools["External MCP tools<br/>and AI agents"]
 
@@ -119,16 +121,20 @@ flowchart LR
     Gateway --> Relational
     Gateway --> Document
     Gateway --> Media
+    Gateway --> AI
 
     Relational <--> MQ
     Document <--> MQ
     Media <--> MQ
+    AI <--> MQ
 
     Gateway -.-> Redis
     Relational -.-> Redis
     Document -.-> Redis
+    AI -.-> Redis
 
     Relational --> PG
+    AI -->|"application data"| PG
 
     Chat --> Mongo
     Notification --> Mongo
@@ -145,18 +151,18 @@ Solid arrows show request flow and data access. Dotted arrows show Redis usage. 
 
 ### Service responsibilities
 
-| Service | Responsibility |
-| --- | --- |
-| **Gateway** | Single client-facing entry point; exposes REST (documented with Swagger / OpenAPI) and GraphQL, and routes requests to backend services |
-| **Auth** | Authentication and authorization (APIs implemented and tested) |
-| **Organization** | Organizations, workspaces, teams, and memberships |
-| **Project** | Project management within organizations and workspaces |
-| **Task** | Task management, including assignment and tracking |
-| **Chat** | Team communication |
-| **Notification** | Delivery and management of notifications |
-| **Payment** | Payments and subscription management |
-| **Media** | Media upload and management |
-| **AI** | LLM-powered assistance built on LangChain and LangGraph, including long-term memory, with MCP support for exposing Nexus capabilities as tools and connecting to external ones |
+| Service | Database | Responsibility |
+| --- | --- | --- |
+| **Gateway** | None (Redis for caching) | Single client-facing entry point; exposes REST (documented with Swagger / OpenAPI) and GraphQL, and routes requests to backend services |
+| **Auth** | Neon PostgreSQL | Authentication and authorization (APIs implemented and tested) |
+| **Organization** | Neon PostgreSQL | Organizations, workspaces, teams, memberships, and invitations |
+| **Project** | Neon PostgreSQL | Project management within organizations and workspaces |
+| **Task** | Neon PostgreSQL | Task management, including assignment and tracking |
+| **Payment** | Neon PostgreSQL | Payments and subscription management |
+| **Media** | None | Media upload and management; stores no data in a database |
+| **Chat** | MongoDB | Team communication |
+| **Notification** | MongoDB | Delivery and management of notifications |
+| **AI** | Neon PostgreSQL + MongoDB | LLM-powered assistance built on LangChain and LangGraph. Application data lives in PostgreSQL; LangGraph long-term memory lives in MongoDB. MCP support exposes Nexus capabilities as tools and connects to external ones |
 
 Detailed APIs, events, and contracts will be documented as each service is implemented.
 
@@ -180,10 +186,31 @@ This file contains the OpenAPI specification for the REST API endpoints and can 
 
 | Database | Used for | Why |
 | --- | --- | --- |
-| **Neon PostgreSQL** | Primary relational application data | Structured relationships, integrity, constraints, and transactional consistency |
+| **Neon PostgreSQL** | All application data for Auth, Organization, Project, Task, Payment, and AI | Structured relationships, integrity, constraints, and transactional consistency |
 | **MongoDB** | Chat data, notification data, and LangGraph long-term memory | Document-oriented storage suits these data shapes |
 
-Prisma is the ORM for PostgreSQL. A service owns its data: other services reach it through the owning service's API or messaging contracts, never through direct database access.
+The Media service uses no database. Prisma is the ORM for PostgreSQL, and each relational service maintains its own schema and generated client. A service owns its data: other services reach it through the owning service's API or messaging contracts, never through direct database access.
+
+### Organization service
+
+The Organization service is the source of truth for tenancy and membership. Its design follows these rules:
+
+- **No foreign keys across services.** Auth owns users, so the Organization service stores `userId` as a plain UUID string and never reads the Auth database.
+- **Two role levels.** Organization roles (`OWNER`, `ADMIN`, `MEMBER`) are separate from team roles (`LEAD`, `MEMBER`).
+- **Teams belong to workspaces, workspaces belong to organizations.** Team membership references the organization membership, so a team member always belongs to the organization.
+- **Secure invitations.** Invitations are tokenized and expiring, and only a hash of the token is stored.
+- **Soft delete for organizations**, since other services reference `organizationId` through events.
+
+| Model | Purpose |
+| --- | --- |
+| `Organization` | Tenant profile, slug, settings, and soft-delete state |
+| `OrganizationMember` | Links an Auth user to an organization with an organization role |
+| `Workspace` | A workspace within an organization |
+| `Team` | A team within a workspace |
+| `TeamMember` | Links an organization member to a team with a team role |
+| `Invitation` | Pending, accepted, revoked, or expired invitations by email |
+
+Planned RabbitMQ events: `organization.created`, `member.added`, `member.removed`, `invitation.created`, and `invitation.accepted`.
 
 ## 📁 Project Structure
 
@@ -206,18 +233,18 @@ nexus/
 │   └── web/                          # Next.js frontend
 ├── libs/
 │   ├── db (MongoDB)                  # Shared MongoDB infrastructure
-│   ├── gateway filters                # Gateway exception handling
-│   ├── services exception filters     # Shared service exception handling
-│   ├── media                          # Shared media functionality
-│   ├── redis                          # Shared Redis integration
-│   └── shared                         # DTOs, interfaces, types, contracts
-└── openapi.json                       # REST API documentation
+│   ├── gateway filters               # Gateway exception handling
+│   ├── services exception filters    # Shared service exception handling
+│   ├── media                         # Shared media functionality
+│   ├── redis                         # Shared Redis integration
+│   └── shared                        # DTOs, interfaces, types, contracts
+└── openapi.json                      # REST API documentation
 ```
 
 ## 🚀 Getting Started
 
 > [!NOTE]
-> Nexus is actively under development. The Auth service APIs have been implemented and tested, while the remaining services and platform integrations are being developed.
+> Nexus is actively under development. The Auth service APIs have been implemented and tested, the Organization service is in progress, and the remaining services and platform integrations are being developed.
 
 Clone the repository and install the dependencies from the root directory:
 
@@ -251,19 +278,21 @@ Nexus uses Nx to manage and run its applications from the root of the monorepo. 
 
 ### Prisma commands
 
-Each relational service maintains its own Prisma configuration and database schema.
+Every service that uses Neon PostgreSQL maintains its own Prisma configuration and database schema. Chat and Notification use MongoDB, and Media uses no database, so none of them has a Prisma schema.
 
 | Service | Migration | Generate Client |
 | --- | --- | --- |
 | **Auth** | `npm run auth:migrate` | `npm run auth:generate` |
-| **AI** | `npm run ai:migrate` | `npm run ai:generate` |
-| **Payment** | `npm run payment:migrate` | `npm run payment:generate` |
+| **Organization** | `npm run organization:migrate` | `npm run organization:generate` |
 | **Project** | `npm run project:migrate` | `npm run project:generate` |
 | **Task** | `npm run task:migrate` | `npm run task:generate` |
-| **Organization** | `npm run organization:migrate` | `npm run organization:generate` |
+| **Payment** | `npm run payment:migrate` | `npm run payment:generate` |
+| **AI** | `npm run ai:migrate` | `npm run ai:generate` |
 
 - **Migration:** Creates and applies database migrations during development.
 - **Generate:** Generates the Prisma Client based on the respective service's schema.
+
+Each service's Prisma generator uses its own `output` path and its own database URL environment variable, so generated clients never overwrite each other.
 
 All commands are executed from the root directory of the Nx monorepo.
 
@@ -273,11 +302,11 @@ All commands are executed from the root directory of the Nx monorepo.
 - [x] 🗄️ Database technology selection and domain database strategy
 - [x] 🔐 Auth service APIs implementation and testing
 - [x] 📚 REST API OpenAPI documentation
-- [ ] 🧱 Database schema design and implementation
+- [ ] 🏢 Organization service: schema design, APIs, and membership management (in progress)
+- [ ] 🧱 Database schema design for the remaining services
 - [ ] ⚙️ Nx infrastructure and backend foundational setup
 - [ ] 🔐 Authentication integration with the API Gateway
 - [ ] 🧬 GraphQL API layer
-- [ ] 🏢 Organization and membership management
 - [ ] 📁 Core project and task management
 - [ ] 🐇 RabbitMQ integration and inter-service communication
 - [ ] 💬 Chat and notification infrastructure
