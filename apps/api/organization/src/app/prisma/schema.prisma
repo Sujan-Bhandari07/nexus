@@ -4,8 +4,8 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
   moduleFormat = "cjs"
   runtime      = "nodejs"
 }
@@ -14,6 +14,15 @@ datasource db {
   provider = "postgresql"
 }
 
-model Organization{
-  id String @id @default(uuid())
+model Organization {
+  id                String   @id @unique @default(uuid())
+  organizationName  String   @db.VarChar(50)
+  organizationEmail String   @unique
+  description       String
+  slogan            String   @db.VarChar(100)
+  logo              String
+  members           String[]
+  admin             String
+  isSuspended       Boolean  @default(false)
+  isDeleted         Boolean  @default(false)
 }

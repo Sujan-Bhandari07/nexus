@@ -11,18 +11,15 @@ import {
   UseGuards,
   UseInterceptors,
 } from "@nestjs/common";
-import { FileInterceptor } from "@nestjs/platform-express";
 import { ClientProxy } from "@nestjs/microservices";
+import { FileInterceptor } from "@nestjs/platform-express";
 import {
   ApiBody,
-  ApiConflictResponse,
   ApiCookieAuth,
-  ApiInternalServerErrorResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiResponse,
-  ApiTags,
+  ApiTags
 } from "@nestjs/swagger";
 import {
   GoogleLoginDto,
@@ -32,9 +29,8 @@ import {
   UpdateProfileDto,
 } from "@nexus/shared";
 import { Response } from "express";
-import { buffer, firstValueFrom } from "rxjs";
+import { firstValueFrom } from "rxjs";
 import { AuthGuard, IAuthReq } from "../guards/auth.guard";
-import { profile } from "console";
 
 @ApiTags("auth")
 @Controller("auth")
@@ -173,7 +169,7 @@ export class AuthController {
     description:
       "Updates the user's full name, password or profile picture. Only the provided fields are updated. The password is hashed before storage and excluded from the response.",
   })
-  @ApiBody({ type: GUpdateProfileDto })
+  @ApiBody({ type: UpdateProfileDto })
   @ApiResponse({
     status: 200,
     description: "User profile updated successfully.",
