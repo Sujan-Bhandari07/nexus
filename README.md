@@ -31,7 +31,7 @@ An AI-powered Team Operating System built with an Nx monorepo, Next.js, and Nest
 ---
 
 > [!NOTE]
-> 🚧 **Entering active development.** Architectural decisions, database design, and core feature planning are established. The Auth service APIs have been implemented and tested, and the **Organization service is currently being built**. Development of the remaining infrastructure and services is ongoing. Nexus is not production-ready.
+> 🚧 **Entering active development.** Architectural decisions, database design, and core feature planning are established. The Auth service APIs have been implemented and tested. The **Project service APIs are being implemented but have not been tested yet**, and the **Organization service is currently being built**. Development of the remaining infrastructure and services is ongoing. Nexus is not production-ready.
 
 ## 📖 About
 
@@ -49,7 +49,7 @@ Clients reach the platform through the Gateway over **REST and GraphQL**, with *
 | --- | --- | --- |
 | 🏢 **Organizations** | Multi-organization support, profiles, settings, and invitations | 🚧 In progress |
 | 🗂️ **Workspaces and teams** | Workspaces per organization, teams, memberships, and roles | 🚧 In progress |
-| 📁 **Projects** | Project creation, ownership, members, and progress tracking | 📐 Planned |
+| 📁 **Projects** | Project creation, ownership, members, and progress tracking | 🚧 In progress (APIs not yet tested) |
 | ✅ **Tasks** | Assignment, statuses, priorities, and deadlines | 📐 Planned |
 | 💬 **Chat** | Team communication | 📐 Planned |
 | 🔔 **Notifications** | User and activity notifications | 📐 Planned |
@@ -80,7 +80,7 @@ Clients reach the platform through the Gateway over **REST and GraphQL**, with *
 ## 🏗️ Architecture
 
 > [!IMPORTANT]
-> The diagram shows the designed architecture. The Auth service APIs have been implemented and tested, the Organization service is in progress, and the remaining services and integrations are under development.
+> The diagram shows the designed architecture. The Auth service APIs have been implemented and tested, the Project service APIs are in progress and untested, the Organization service is in progress, and the remaining services and integrations are under development.
 
 ```mermaid
 flowchart LR
@@ -155,8 +155,8 @@ Solid arrows show request flow and data access. Dotted arrows show Redis usage. 
 | --- | --- | --- |
 | **Gateway** | None (Redis for caching) | Single client-facing entry point; exposes REST (documented with Swagger / OpenAPI) and GraphQL, and routes requests to backend services |
 | **Auth** | Neon PostgreSQL | Authentication and authorization (APIs implemented and tested) |
-| **Organization** | Neon PostgreSQL | Organizations, workspaces, teams, memberships, and invitations |
-| **Project** | Neon PostgreSQL | Project management within organizations and workspaces |
+| **Organization** | Neon PostgreSQL | Organizations, workspaces, teams, memberships, and invitations (in progress) |
+| **Project** | Neon PostgreSQL | Project management within organizations and workspaces (APIs in progress, not yet tested) |
 | **Task** | Neon PostgreSQL | Task management, including assignment and tracking |
 | **Payment** | Neon PostgreSQL | Payments and subscription management |
 | **Media** | None | Media upload and management; stores no data in a database |
@@ -223,7 +223,7 @@ nexus/
 ## 🚀 Getting Started
 
 > [!NOTE]
-> Nexus is actively under development. The Auth service APIs have been implemented and tested, the Organization service is in progress, and the remaining services and platform integrations are being developed.
+> Nexus is actively under development. The Auth service APIs have been implemented and tested, the Project service APIs are in progress and untested, the Organization service is in progress, and the remaining services and platform integrations are being developed.
 
 Clone the repository and install the dependencies from the root directory:
 
@@ -282,11 +282,13 @@ All commands are executed from the root directory of the Nx monorepo.
 - [x] 🔐 Auth service APIs implementation and testing
 - [x] 📚 REST API OpenAPI documentation
 - [ ] 🏢 Organization service: schema design, APIs, and membership management (in progress)
+- [ ] 📁 Project service: API implementation (in progress)
+- [ ] 🧪 Project service: API testing
 - [ ] 🧱 Database schema design for the remaining services
 - [ ] ⚙️ Nx infrastructure and backend foundational setup
 - [ ] 🔐 Authentication integration with the API Gateway
 - [ ] 🧬 GraphQL API layer
-- [ ] 📁 Core project and task management
+- [ ] ✅ Task management
 - [ ] 🐇 RabbitMQ integration and inter-service communication
 - [ ] 💬 Chat and notification infrastructure
 - [ ] 🤖 LLM, LangChain, and LangGraph integration
