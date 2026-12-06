@@ -25,4 +25,7 @@ interface IUpdateProfile{
     password?:string
     profilePic?:string
 }
-export {IGoogleLogin,IManualLogin,IManualSignUp,IGetProfile,IUpdateProfile}
+interface IGetMembers{
+    membersIds:string[]
+}
+export {IGoogleLogin,IManualLogin,IManualSignUp,IGetProfile,IUpdateProfile,IGetMembers}

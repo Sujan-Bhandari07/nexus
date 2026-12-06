@@ -1,7 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { AppService } from './app.service';
 import { MessagePattern, Payload } from '@nestjs/microservices';
-import { GetProfileDto, GoogleLoginDto, ManualLoginDto, ManualSignupDto, UpdateProfileDto } from '@nexus/shared';
+import { GetMembersDto, GetProfileDto, GoogleLoginDto, ManualLoginDto, ManualSignupDto, UpdateProfileDto } from '@nexus/shared';
 
 @Controller()
 export class AppController {
@@ -47,6 +47,14 @@ export class AppController {
   ){
     return this.appService.updateProfile(data)
   
+
+  }
+
+  @MessagePattern("get_members_project")
+  async getMembersOfProject(
+    @Payload() data:GetMembersDto
+  ){
+    return this.appService.getMembers(data)
 
   }
 

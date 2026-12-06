@@ -1,4 +1,5 @@
 import {
+  IsArray,
   IsDefined,
   IsEmail,
   IsNotEmpty,
@@ -8,6 +9,7 @@ import {
   MinLength,
 } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { IGetMembers } from "../interface/auth.interface";
 class GoogleLoginDto {
   @ApiProperty({ example: "sbjdbskjhdk-sbdjsb0-sj" })
   @IsString({ message: "Firebase token must be string." })
@@ -145,8 +147,21 @@ class GUpdateProfileDto {
   password?: string;
 }
 
+class GetMembersDto implements IGetMembers{
+
+@ApiProperty({
+  example: ["uuid-user-1", "uuid-user-2"],
+  type: [String],
+})
+@IsDefined({ message: "Member IDs are required." })
+@IsArray({ message: "Member IDs must be an array." })
+@IsString({ each: true, message: "Each member ID must be a string." })
+membersIds!: string[];
+}
+
 export {
   GoogleLoginDto,
+  GetMembersDto,
   ManualLoginDto,
   ManualSignupDto,
   GetProfileDto,

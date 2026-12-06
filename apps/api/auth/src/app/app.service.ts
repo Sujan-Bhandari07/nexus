@@ -9,6 +9,7 @@ import { JwtService } from "@nestjs/jwt";
 import { MediaClient } from "@nexus/medias";
 import { REDIS_CLIENT } from "@nexus/redis";
 import {
+  IGetMembers,
   IGetProfile,
   IGoogleLogin,
   IManualLogin,
@@ -208,5 +209,21 @@ export class AppService {
     });
 
     return success("User updated successfully.", updatedUser);
+  }
+
+  async getMembers(data:IGetMembers){
+    const members = await this.prisma.auth.findMany({
+      where:{
+        id:{
+          in:data.membersIds
+        }
+      },
+      select:{
+        fullName:true,email:true,profilePic:true
+      }
+    })
+
+    return members
+
   }
 }

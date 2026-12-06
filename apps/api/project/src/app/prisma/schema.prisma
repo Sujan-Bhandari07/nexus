@@ -4,8 +4,8 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
   moduleFormat = "cjs"
   runtime      = "nodejs"
 }
@@ -14,6 +14,28 @@ datasource db {
   provider = "postgresql"
 }
 
-model Project{
-  id String @id @default(uuid())
+enum Status {
+  ACTIVE
+  ON_HOLD
+  PLANNING
+  COMPLETED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model Project {
+  id           String   @id @unique @default(uuid())
+  projectName  String
+  description  String
+  members      String[]
+  deadLine     DateTime
+  status       Status   @default(PLANNING)
+  priority     Priority @default(LOW)
+  organization Json
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
