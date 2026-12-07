@@ -121,7 +121,7 @@ description?: string;
 }
 
 
-export class GetProjectMembers implements IGetProjectMembers{
+export class GetProjectMembersDto implements IGetProjectMembers{
   @ApiProperty({ example: "uuid-project-id" })
 @IsDefined({ message: "Project ID is required." })
 @IsUUID("4", { message: "Project ID must be a valid UUID." })

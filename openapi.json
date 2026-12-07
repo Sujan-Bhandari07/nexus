@@ -141,7 +141,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GUpdateProfileDto"
+                "$ref": "#/components/schemas/UpdateProfileDto"
               }
             }
           }
@@ -165,6 +165,421 @@
         "summary": "Update user profile",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/organization/createOrganization": {
+      "post": {
+        "operationId": "OrganizationController_createOrganization",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SCreateOrganizationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Organization created successfully."
+          },
+          "409": {
+            "description": "Organization already exists."
+          },
+          "500": {
+            "description": "Media service or server error."
+          }
+        },
+        "summary": "Create a new organization",
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/organization/getOrganizationById": {
+      "get": {
+        "operationId": "OrganizationController_getOrganizationById",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "description": "Organization UUID",
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Organization found successfully."
+          },
+          "404": {
+            "description": "Organization not found."
+          }
+        },
+        "summary": "Get organization by ID",
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/organization/getAllOrganization": {
+      "get": {
+        "operationId": "OrganizationController_getAllOrganization",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Organizations retrieved successfully."
+          },
+          "404": {
+            "description": "No organizations found."
+          }
+        },
+        "summary": "Get all organizations",
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/organization/toggleSuspendOrganization": {
+      "post": {
+        "operationId": "OrganizationController_toggleSuspendOrganization",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToggleSuspendOrganizationByIdDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Organization suspension status updated."
+          },
+          "404": {
+            "description": "Organization not found."
+          }
+        },
+        "summary": "Suspend or unsuspend an organization",
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/organization/deleteOrganization": {
+      "post": {
+        "operationId": "OrganizationController_deleteOrganization",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "description": "Organization UUID",
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Organization deleted successfully."
+          },
+          "404": {
+            "description": "Organization not found."
+          }
+        },
+        "summary": "Soft delete an organization",
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/organization/updateOrganization": {
+      "post": {
+        "operationId": "OrganizationController_updateOrganization",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrganizationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/organization/updateOrganizationLogo": {
+      "post": {
+        "operationId": "OrganizationController_updateOrganizationLogo",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/GUpdateOrganizationLogoDto"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/organization/updateAdmin": {
+      "post": {
+        "operationId": "OrganizationController_updateAdmin",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrganizationAdminDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "organization"
+        ]
+      }
+    },
+    "/project/createProject": {
+      "post": {
+        "operationId": "ProjectController_createProject",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Project created successfully."
+          },
+          "400": {
+            "description": "Invalid project data."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        },
+        "summary": "Create a new project",
+        "tags": [
+          "project"
+        ]
+      }
+    },
+    "/project/getProjectById": {
+      "get": {
+        "operationId": "ProjectController_getProjectById",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "description": "Project UUID",
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Project found successfully."
+          },
+          "404": {
+            "description": "Project not found."
+          }
+        },
+        "summary": "Get project by ID",
+        "tags": [
+          "project"
+        ]
+      }
+    },
+    "/project/getAllProjectByOrganization": {
+      "get": {
+        "operationId": "ProjectController_getAllProjectByOrganization",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "description": "Organization UUID",
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projects retrieved successfully."
+          },
+          "404": {
+            "description": "Projects not found."
+          }
+        },
+        "summary": "Get all projects belonging to an organization",
+        "tags": [
+          "project"
+        ]
+      }
+    },
+    "/project/updateProject": {
+      "post": {
+        "operationId": "ProjectController_updateProject",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Project updated successfully."
+          },
+          "404": {
+            "description": "Project not found."
+          },
+          "503": {
+            "description": "Service unavailable."
+          }
+        },
+        "summary": "Update an existing project",
+        "tags": [
+          "project"
+        ]
+      }
+    },
+    "/project/getProjectMembers": {
+      "get": {
+        "operationId": "ProjectController_getProjectMembers",
+        "parameters": [
+          {
+            "name": "projectId",
+            "required": true,
+            "in": "path",
+            "description": "Project UUID",
+            "schema": {
+              "example": "uuid-project-id",
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectName",
+            "required": false,
+            "in": "path",
+            "schema": {
+              "example": "Gothalo AI",
+              "type": "string"
+            }
+          },
+          {
+            "name": "priority",
+            "required": false,
+            "in": "path",
+            "schema": {
+              "example": "MEDIUM",
+              "type": "string",
+              "enum": [
+                "LOW",
+                "MEDIUM",
+                "HIGH"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "path",
+            "schema": {
+              "example": "ACTIVE",
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "ON_HOLD",
+                "PLANNING",
+                "COMPLETED"
+              ]
+            }
+          },
+          {
+            "name": "deadLine",
+            "required": false,
+            "in": "path",
+            "schema": {
+              "format": "date-time",
+              "example": "2027-02-15T00:00:00.000Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "description",
+            "required": false,
+            "in": "path",
+            "schema": {
+              "example": "AI-powered team management platform.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Project members retrieved successfully."
+          },
+          "404": {
+            "description": "Project not found."
+          },
+          "503": {
+            "description": "Service unavailable."
+          }
+        },
+        "summary": "Get all members of a project",
+        "tags": [
+          "project"
         ]
       }
     }
@@ -247,24 +662,224 @@
           "password"
         ]
       },
-      "GUpdateProfileDto": {
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "SCreateOrganizationDto": {
         "type": "object",
         "properties": {
-          "id": {
+          "organizationName": {
             "type": "string",
-            "example": "shahj-snjbs-ssnj"
+            "example": "Sutra.."
           },
-          "fullName": {
+          "organizationEmail": {
+            "type": "string",
+            "example": "organization1@gmail.com"
+          },
+          "admin": {
             "type": "string",
             "example": "John Doe"
           },
-          "password": {
+          "description": {
             "type": "string",
-            "example": "JoahjGg#2"
+            "example": "Sutra is ....."
+          },
+          "slogan": {
+            "type": "string",
+            "example": "Sutra the best AI ."
+          },
+          "logo": {
+            "type": "string",
+            "example": "logo.png"
           }
         },
         "required": [
-          "id"
+          "organizationName",
+          "organizationEmail",
+          "admin",
+          "description",
+          "slogan",
+          "logo"
+        ]
+      },
+      "ToggleSuspendOrganizationByIdDto": {
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "value": {
+            "type": "boolean",
+            "example": "true or false"
+          }
+        },
+        "required": [
+          "organizationId",
+          "value"
+        ]
+      },
+      "UpdateOrganizationDto": {
+        "type": "object",
+        "properties": {
+          "organizationName": {
+            "type": "string",
+            "example": "Sutra.."
+          },
+          "description": {
+            "type": "string",
+            "example": "Sutra is an ai powered ..."
+          },
+          "slogan": {
+            "type": "string",
+            "example": "Sutra is wealth.."
+          },
+          "organizationId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          }
+        },
+        "required": [
+          "organizationId"
+        ]
+      },
+      "GUpdateOrganizationLogoDto": {
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          }
+        },
+        "required": [
+          "organizationId"
+        ]
+      },
+      "UpdateOrganizationAdminDto": {
+        "type": "object",
+        "properties": {
+          "newAdminID": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "organizationID": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          }
+        },
+        "required": [
+          "newAdminID",
+          "organizationID"
+        ]
+      },
+      "Organization": {
+        "type": "object",
+        "properties": {
+          "organizationName": {
+            "type": "string",
+            "example": "Sutra"
+          },
+          "organizationId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          }
+        },
+        "required": [
+          "organizationName",
+          "organizationId"
+        ]
+      },
+      "CreateProjectDto": {
+        "type": "object",
+        "properties": {
+          "projectName": {
+            "type": "string",
+            "example": "Gothalo Ai"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "ON_HOLD",
+              "PLANNING",
+              "COMPLETED"
+            ],
+            "example": "ACTIVE"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "example": "MEDIUM"
+          },
+          "deadLine": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2027-02-15T00:00:00.000Z"
+          },
+          "description": {
+            "type": "string",
+            "example": "Gothalo Ai is the multi agent .."
+          },
+          "organization": {
+            "$ref": "#/components/schemas/Organization"
+          }
+        },
+        "required": [
+          "projectName",
+          "status",
+          "priority",
+          "deadLine",
+          "description",
+          "organization"
+        ]
+      },
+      "UpdateProjectDto": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "example": "uuid-project-id"
+          },
+          "projectName": {
+            "type": "string",
+            "example": "Gothalo AI"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "example": "MEDIUM"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "ON_HOLD",
+              "PLANNING",
+              "COMPLETED"
+            ],
+            "example": "ACTIVE"
+          },
+          "deadLine": {
+            "type": "string",
+            "example": "2027-02-15T00:00:00.000Z",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string",
+            "example": "AI-powered team management platform."
+          }
+        },
+        "required": [
+          "projectId"
         ]
       }
     }

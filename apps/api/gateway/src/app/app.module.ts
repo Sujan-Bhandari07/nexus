@@ -9,6 +9,8 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { JwtModule } from "@nestjs/jwt";
 import { AuthController } from "./controllers/auth.controller";
+import { OrganizationController } from "./controllers/organization.controller";
+import { ProjectController } from "./controllers/project.controller";
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -45,9 +47,39 @@ import { AuthController } from "./controllers/auth.controller";
           },
         }),
       },
+
+       {
+        name: "ORGANIZATION_SERVICE",
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (config: ConfigService) => ({
+          transport: Transport.RMQ,
+          options: {
+            urls: [config.getOrThrow<string>("RABBITMQ_URL")],
+            queue: config.getOrThrow<string>("ORGANIZATION_QUEUE"),
+            queueOptions: { durable: true },
+          },
+        }),
+      },
+
+       {
+        name: "PROJECT_SERVICE",
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (config: ConfigService) => ({
+          transport: Transport.RMQ,
+          options: {
+            urls: [config.getOrThrow<string>("RABBITMQ_URL")],
+            queue: config.getOrThrow<string>("PROJECT_QUEUE"),
+            queueOptions: { durable: true },
+          },
+        }),
+      },
+
+
     ]),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController,OrganizationController,ProjectController],
   providers: [UsersResolver],
 })
 export class AppModule {}
