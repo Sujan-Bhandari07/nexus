@@ -1,12 +1,18 @@
 <div align="center">
 
-# Nexus
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,17,24&height=240&section=header&text=Nexus&fontSize=72&fontColor=ffffff&fontAlignY=38&animation=fadeIn&desc=One%20operating%20system%20for%20your%20entire%20team&descSize=20&descAlignY=60" alt="Nexus"/>
 
-**One operating system for your entire team.**
+<a href="https://github.com/Sujan-Bhandari07/nexus">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=3000&pause=1000&color=38BDF8&center=true&vCenter=true&width=720&height=45&lines=AI-powered+Team+Operating+System;Nx+monorepo+%7C+Next.js+%7C+NestJS+microservices;Organizations+%C2%B7+Projects+%C2%B7+Tasks+%C2%B7+Chat+%C2%B7+AI" alt="Typing animation"/>
+</a>
 
-An AI-powered Team Operating System built with an Nx monorepo, Next.js, and NestJS microservices.
+<br/>
 
-![Status](https://img.shields.io/badge/status-active%20development-38BDF8?style=for-the-badge)
+![Status](https://img.shields.io/badge/status-active%20development-38BDF8?style=for-the-badge&logo=github&logoColor=white)
+![Services](https://img.shields.io/badge/backend%20services-10-8B5CF6?style=for-the-badge&logo=nestjs&logoColor=white)
+![Not production ready](https://img.shields.io/badge/production-not%20ready-F59E0B?style=for-the-badge&logo=hackthebox&logoColor=white)
+
+<br/>
 
 ![Nx](https://img.shields.io/badge/Nx-143055?style=flat-square&logo=nx&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)
@@ -19,21 +25,25 @@ An AI-powered Team Operating System built with an Nx monorepo, Next.js, and Nest
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-DC382D?style=flat-square&logo=redis&logoColor=white)
 ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?style=flat-square&logo=rabbitmq&logoColor=white)
-![LLM](https://img.shields.io/badge/LLM-8B5CF6?style=flat-square)
+![LLM](https://img.shields.io/badge/LLM-8B5CF6?style=flat-square&logo=openai&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-000000?style=flat-square&logo=modelcontextprotocol&logoColor=white)
 ![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
-![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square)
+![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
 ![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=flat-square&logo=swagger&logoColor=black)
+
+<br/>
+
+[About](#about) · [Features](#features) · [Tech Stack](#tech-stack) · [Architecture](#architecture) · [Project Structure](#project-structure) · [Getting Started](#getting-started) · [Development Commands](#development-commands) · [Roadmap](#roadmap)
 
 </div>
 
 ---
 
 > [!NOTE]
-> 🚧 **Entering active development.** Architectural decisions, database design, and core feature planning are established. The Auth service APIs have been implemented and tested. The **Project service APIs are being implemented but have not been tested yet**, and the **Organization service is currently being built**. Development of the remaining infrastructure and services is ongoing. Nexus is not production-ready.
+> **Entering active development.** Architectural decisions, database design, and core feature planning are established. The Auth service APIs have been implemented and tested. The **Project service APIs are being implemented but have not been tested yet**, and the **Organization service is currently being built**. Development of the remaining infrastructure and services is ongoing. Nexus is not production-ready.
 
-## 📖 About
+## About
 
 Nexus is a Team Operating System that brings organizations, workspaces, teams, projects, tasks, communication, and AI-powered assistance into one multi-organization SaaS platform. Instead of spreading people management, work tracking, and conversation across disconnected tools, Nexus aims to keep them in a single, consistent system.
 
@@ -43,25 +53,82 @@ Each domain uses the database that fits its data. **MongoDB is used only for Cha
 
 Clients reach the platform through the Gateway over **REST and GraphQL**, with **Swagger / OpenAPI** documentation for the REST surface. The REST API documentation is maintained in the `openapi.json` file located in the root directory. The AI service uses **LLMs** orchestrated with LangChain and LangGraph, and plans to expose and consume tools through the **Model Context Protocol (MCP)**.
 
-## ✨ Features
+## Features
 
-| Feature | Description | Status |
-| --- | --- | --- |
-| 🏢 **Organizations** | Multi-organization support, profiles, settings, and invitations | 🚧 In progress |
-| 🗂️ **Workspaces and teams** | Workspaces per organization, teams, memberships, and roles | 🚧 In progress |
-| 📁 **Projects** | Project creation, ownership, members, and progress tracking | 🚧 In progress (APIs not yet tested) |
-| ✅ **Tasks** | Assignment, statuses, priorities, and deadlines | 📐 Planned |
-| 💬 **Chat** | Team communication | 📐 Planned |
-| 🔔 **Notifications** | User and activity notifications | 📐 Planned |
-| 🔐 **Auth and access control** | Authentication and authorization APIs implemented and tested | ✅ Completed |
-| 💳 **Payments** | Payments and subscription management | 📐 Planned |
-| 🖼️ **Media** | Media upload and management | 📐 Planned |
-| 🤖 **AI assistance** | LLM-powered productivity support with long-term memory | 📐 Planned |
-| 🔌 **MCP integration** | Model Context Protocol server and client support, so AI agents can use Nexus data and actions as tools and connect to external tools | 📐 Planned |
-| 🧬 **GraphQL API** | Flexible, typed querying of organizations, projects, and tasks alongside REST | 📐 Planned |
-| 📚 **Swagger / OpenAPI docs** | REST API documentation maintained in the root `openapi.json` file | ✅ Available |
+<table>
+  <tr>
+    <th align="left">Feature</th>
+    <th align="left">Description</th>
+    <th align="left">Status</th>
+  </tr>
+  <tr>
+    <td><img src="https://img.shields.io/badge/-Organizations-0EA5E9?style=flat-square&logo=academia&logoColor=white" alt="Organizations"/></td>
+    <td>Multi-organization support, profiles, settings, and invitations</td>
+    <td><img src="https://img.shields.io/badge/-In%20progress-F59E0B?style=flat-square" alt="In progress"/></td>
+  </tr>
+  <tr>
+    <td><img src="https://img.shields.io/badge/-Workspaces%20%26%20Teams-0EA5E9?style=flat-square&logo=microsoftteams&logoColor=white" alt="Workspaces and teams"/></td>
+    <td>Workspaces per organization, teams, memberships, and roles</td>
+    <td><img src="https://img.shields.io/badge/-In%20progress-F59E0B?style=flat-square" alt="In progress"/></td>
+  </tr>
+  <tr>
+    <td><img src="https://img.shields.io/badge/-Projects-0EA5E9?style=flat-square&logo=jirasoftware&logoColor=white" alt="Projects"/></td>
+    <td>Project creation, ownership, members, and progress tracking</td>
+    <td><img src="https://img.shields.io/badge/-In%20progress%20(APIs%20not%20yet%20tested)-F59E0B?style=flat-square" alt="In progress, APIs not yet tested"/></td>
+  </tr>
+  <tr>
+    <td><img src="https://img.shields.io/badge/-Tasks-0EA5E9?style=flat-square&logo=todoist&logoColor=white" alt="Tasks"/></td>
+    <td>Assignment, statuses, priorities, and deadlines</td>
+    <td><img src="https://img.shields.io/badge/-Planned-64748B?style=flat-square" alt="Planned"/></td>
+  </tr>
+  <tr>
+    <td><img src="https://img.shields.io/badge/-Chat-0EA5E9?style=flat-square&logo=rocketdotchat&logoColor=white" alt="Chat"/></td>
+    <td>Team communication</td>
+    <td><img src="https://img.shields.io/badge/-Planned-64748B?style=flat-square" alt="Planned"/></td>
+  </tr>
+  <tr>
+    <td><img src="https://img.shields.io/badge/-Notifications-0EA5E9?style=flat-square&logo=bell&logoColor=white" alt="Notifications"/></td>
+    <td>User and activity notifications</td>
+    <td><img src="https://img.shields.io/badge/-Planned-64748B?style=flat-square" alt="Planned"/></td>
+  </tr>
+  <tr>
+    <td><img src="https://img.shields.io/badge/-Auth%20%26%20Access%20Control-0EA5E9?style=flat-square&logo=auth0&logoColor=white" alt="Auth and access control"/></td>
+    <td>Authentication and authorization APIs implemented and tested</td>
+    <td><img src="https://img.shields.io/badge/-Completed-22C55E?style=flat-square" alt="Completed"/></td>
+  </tr>
+  <tr>
+    <td><img src="https://img.shields.io/badge/-Payments-0EA5E9?style=flat-square&logo=stripe&logoColor=white" alt="Payments"/></td>
+    <td>Payments and subscription management</td>
+    <td><img src="https://img.shields.io/badge/-Planned-64748B?style=flat-square" alt="Planned"/></td>
+  </tr>
+  <tr>
+    <td><img src="https://img.shields.io/badge/-Media-0EA5E9?style=flat-square&logo=cloudinary&logoColor=white" alt="Media"/></td>
+    <td>Media upload and management</td>
+    <td><img src="https://img.shields.io/badge/-Planned-64748B?style=flat-square" alt="Planned"/></td>
+  </tr>
+  <tr>
+    <td><img src="https://img.shields.io/badge/-AI%20Assistance-8B5CF6?style=flat-square&logo=openai&logoColor=white" alt="AI assistance"/></td>
+    <td>LLM-powered productivity support with long-term memory</td>
+    <td><img src="https://img.shields.io/badge/-Planned-64748B?style=flat-square" alt="Planned"/></td>
+  </tr>
+  <tr>
+    <td><img src="https://img.shields.io/badge/-MCP%20Integration-8B5CF6?style=flat-square&logo=modelcontextprotocol&logoColor=white" alt="MCP integration"/></td>
+    <td>Model Context Protocol server and client support, so AI agents can use Nexus data and actions as tools and connect to external tools</td>
+    <td><img src="https://img.shields.io/badge/-Planned-64748B?style=flat-square" alt="Planned"/></td>
+  </tr>
+  <tr>
+    <td><img src="https://img.shields.io/badge/-GraphQL%20API-E10098?style=flat-square&logo=graphql&logoColor=white" alt="GraphQL API"/></td>
+    <td>Flexible, typed querying of organizations, projects, and tasks alongside REST</td>
+    <td><img src="https://img.shields.io/badge/-Planned-64748B?style=flat-square" alt="Planned"/></td>
+  </tr>
+  <tr>
+    <td><img src="https://img.shields.io/badge/-Swagger%20%2F%20OpenAPI-85EA2D?style=flat-square&logo=swagger&logoColor=black" alt="Swagger / OpenAPI docs"/></td>
+    <td>REST API documentation maintained in the root <code>openapi.json</code> file</td>
+    <td><img src="https://img.shields.io/badge/-Available-22C55E?style=flat-square" alt="Available"/></td>
+  </tr>
+</table>
 
-## 🧰 Tech Stack
+## Tech Stack
 
 | Layer | Technologies |
 | --- | --- |
@@ -77,7 +144,7 @@ Clients reach the platform through the Gateway over **REST and GraphQL**, with *
 | **AI tooling protocol** | [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) |
 | **Infrastructure** | [Docker](https://www.docker.com/) |
 
-## 🏗️ Architecture
+## Architecture
 
 > [!IMPORTANT]
 > The diagram shows the designed architecture. The Auth service APIs have been implemented and tested, the Project service APIs are in progress and untested, the Organization service is in progress, and the remaining services and integrations are under development.
@@ -176,7 +243,7 @@ Detailed APIs, events, and contracts will be documented as each service is imple
 
 All interfaces are planned to sit behind the Gateway and respect the same authentication and role-based access rules.
 
-### 📚 REST API Documentation
+### REST API documentation
 
 The REST API documentation for Nexus is available in the **[`openapi.json`](./openapi.json)** file located in the root directory of the repository.
 
@@ -191,7 +258,7 @@ This file contains the OpenAPI specification for the REST API endpoints and can 
 
 Prisma is the ORM for PostgreSQL. A service owns its data: other services reach it through the owning service's API or messaging contracts, never through direct database access.
 
-## 📁 Project Structure
+## Project Structure
 
 The project is organized into an Nx monorepo containing ten backend services under `apps/api` and the Next.js frontend under `apps/web`, alongside shared libraries.
 
@@ -220,7 +287,7 @@ nexus/
 └── openapi.json                      # REST API documentation
 ```
 
-## 🚀 Getting Started
+## Getting Started
 
 > [!NOTE]
 > Nexus is actively under development. The Auth service APIs have been implemented and tested, the Project service APIs are in progress and untested, the Organization service is in progress, and the remaining services and platform integrations are being developed.
@@ -233,9 +300,9 @@ cd nexus
 npm install
 ```
 
-Individual services can be started using the commands listed in the [Development Commands](#️-development-commands) section. Prerequisites, environment variables, database configuration, and full setup instructions will be documented as the project progresses.
+Individual services can be started using the commands listed in the [Development Commands](#development-commands) section. Prerequisites, environment variables, database configuration, and full setup instructions will be documented as the project progresses.
 
-## 🛠️ Development Commands
+## Development Commands
 
 Nexus uses Nx to manage and run its applications from the root of the monorepo. Each backend microservice and the frontend can be started independently using the npm scripts defined in the root `package.json`.
 
@@ -275,33 +342,35 @@ Each service's Prisma generator uses its own `output` path and its own database 
 
 All commands are executed from the root directory of the Nx monorepo.
 
-## 🗺️ Roadmap
+## Roadmap
 
-- [x] 🧭 Architecture and core feature planning
-- [x] 🗄️ Database technology selection and domain database strategy
-- [x] 🔐 Auth service APIs implementation and testing
-- [x] 📚 REST API OpenAPI documentation
-- [ ] 🏢 Organization service: schema design, APIs, and membership management (in progress)
-- [ ] 📁 Project service: API implementation (in progress)
-- [ ] 🧪 Project service: API testing
-- [ ] 🧱 Database schema design for the remaining services
-- [ ] ⚙️ Nx infrastructure and backend foundational setup
-- [ ] 🔐 Authentication integration with the API Gateway
-- [ ] 🧬 GraphQL API layer
-- [ ] ✅ Task management
-- [ ] 🐇 RabbitMQ integration and inter-service communication
-- [ ] 💬 Chat and notification infrastructure
-- [ ] 🤖 LLM, LangChain, and LangGraph integration
-- [ ] 🔌 MCP server and client integration
-- [ ] 💳 Payment integration
-- [ ] 🖥️ Frontend development and integration
-- [ ] 🚢 Testing, deployment, and production preparation
+![Progress](https://img.shields.io/badge/progress-4%20of%2019%20milestones-38BDF8?style=for-the-badge)
 
-## 🤝 Contributing
+- [x] Architecture and core feature planning
+- [x] Database technology selection and domain database strategy
+- [x] Auth service APIs implementation and testing
+- [x] REST API OpenAPI documentation
+- [ ] Organization service: schema design, APIs, and membership management *(in progress)*
+- [ ] Project service: API implementation *(in progress)*
+- [ ] Project service: API testing
+- [ ] Database schema design for the remaining services
+- [ ] Nx infrastructure and backend foundational setup
+- [ ] Authentication integration with the API Gateway
+- [ ] GraphQL API layer
+- [ ] Task management
+- [ ] RabbitMQ integration and inter-service communication
+- [ ] Chat and notification infrastructure
+- [ ] LLM, LangChain, and LangGraph integration
+- [ ] MCP server and client integration
+- [ ] Payment integration
+- [ ] Frontend development and integration
+- [ ] Testing, deployment, and production preparation
+
+## Contributing
 
 Feedback, discussion, and issues are welcome while the foundations are being built. A formal contribution workflow has not been established yet and will be added as the project matures.
 
-## 📄 License
+## License
 
 A license has not been selected yet. Until one is added, all rights are reserved by the project owner.
 
@@ -309,6 +378,8 @@ A license has not been selected yet. Until one is added, all rights are reserved
 
 <div align="center">
 
-**Nexus** · Active development
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=14&duration=4000&pause=1500&color=94A3B8&center=true&vCenter=true&width=420&height=30&lines=Nexus+%C2%B7+Active+development;Built+by+Sujan+Bhandari" alt="Footer"/>
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,17,24&height=110&section=footer" alt="Footer wave"/>
 
 </div>
