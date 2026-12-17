@@ -9,15 +9,15 @@ import {
   MinLength,
 } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IGetMembers } from "../interface/auth.interface";
-class GoogleLoginDto {
+import { IGetMembers, IGetProfile, IGoogleLogin, IManualLogin, IManualSignUp } from "../interface/auth.interface";
+class GoogleLoginDto implements IGoogleLogin {
   @ApiProperty({ example: "sbjdbskjhdk-sbdjsb0-sj" })
   @IsString({ message: "Firebase token must be string." })
   @IsDefined({ message: "Firebase token is required" })
   @IsNotEmpty({ message: "Firebase token cannot be empty." })
   firebaseToken!: string;
 }
-class ManualSignupDto {
+class ManualSignupDto implements IManualSignUp {
   @ApiProperty({ example: "John Doe" })
   @IsString({ message: "Fullname must be string." })
   @IsDefined({ message: "Fullname is required" })
@@ -48,7 +48,7 @@ class ManualSignupDto {
   password!: string;
 }
 
-class ManualLoginDto {
+class ManualLoginDto implements IManualLogin {
   @ApiProperty({ example: "johndoe@gmail.com" })
   @IsString({ message: "Email must be string." })
   @IsEmail({}, { message: "Pls enter valid email." })
@@ -73,7 +73,7 @@ class ManualLoginDto {
   password!: string;
 }
 
-class GetProfileDto {
+class GetProfileDto implements IGetProfile {
   @ApiProperty({ example: "shahj-snjbs-ssnj" })
   @IsString({ message: "ID must be string." })
   @IsDefined({ message: "ID is required" })

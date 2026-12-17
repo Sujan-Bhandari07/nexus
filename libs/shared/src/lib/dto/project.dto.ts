@@ -1,8 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { ICreateProject, IGetAllProjectByOrganization, IGetProjectById, IGetProjectMembers, IUpdateProject, Priority, Status } from "../interface/project.interface";
 import { Type } from "class-transformer";
 import {
-  IsDate,
   IsDateString,
   IsDefined,
   IsEnum,
@@ -10,8 +8,9 @@ import {
   IsOptional,
   IsString,
   IsUUID,
-  ValidateNested,
+  ValidateNested
 } from "class-validator";
+import { ICreateProject, IGetAllProjectByOrganization, IGetProjectById, IGetProjectMembers, IUpdateProject, Priority, Status } from "../interface/project.interface";
 class Organization {
   @ApiProperty({ example: "Sutra" })
   @IsDefined({ message: "Organization name  is required." })
