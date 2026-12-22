@@ -18,6 +18,7 @@ export interface ICreateTask {
     taskTitle:string
     description:string
     dueDate:string
+    projectId:string
     dependencies:string[]
 }
 
@@ -33,4 +34,12 @@ export interface IUpdateTask{
     dueDate:string
     priority:EPriority
   status :EStatus
+}
+
+export interface IDeleteTask{
+    taskId:string
+}
+
+export interface IGetAllTaskByProjectId{
+    projectId:string
 }

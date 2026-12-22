@@ -3,7 +3,7 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import { IAssignTask, ICreateTask, IUpdateTask, success } from "@nexus/shared";
+import { IAssignTask, ICreateTask, IDeleteTask, IGetAllTaskByProjectId, IUpdateTask, success } from "@nexus/shared";
 import { PrismaService } from "./prisma/prisma.service";
 
 @Injectable()
@@ -86,4 +86,45 @@ export class AppService {
 
     return success("Task updated successfully.", updatedTask);
   }
+
+  async deleteTask(data:IDeleteTask){
+
+
+    const deletedTask = await this.prisma.task.delete({
+      where:{
+
+        id:data.taskId
+      }
+    })
+  
+  if(!deletedTask){
+    throw new ServiceUnavailableException("Could not delete task.");
+  }
+
+  return success("Task deleted successfully.")
+  }
+
+  async getAllTaskByProjectId(data:IGetAllTaskByProjectId) {
+
+    const tasks = await this.prisma.task.findMany({
+      where:{
+        projectId:data.projectId
+        
+      }
+    })
+    if(!tasks){
+      throw new NotFoundException("Tasks not found");
+    }
+
+    return success("Task]s found.")
+
+  }
+
+
+
+
+
+
+
+
 }

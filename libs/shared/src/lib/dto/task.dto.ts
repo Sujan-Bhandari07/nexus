@@ -1,19 +1,36 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IAssignTask, ICreateTask, IUpdateTask } from "../interface/task.interface";
-import { IsArray, IsDateString, IsDefined, IsEnum, IsNotEmpty, IsOptional, IsString, IsUUID } from "class-validator";
-import { EStatus,EPriority } from "../interface/task.interface";
+import {
+  IAssignTask,
+  ICreateTask,
+  IDeleteTask,
+  IGetAllTaskByProjectId,
+  IUpdateTask,
+} from "../interface/task.interface";
+import {
+  IsArray,
+  IsDateString,
+  IsDefined,
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from "class-validator";
+import { EStatus, EPriority } from "../interface/task.interface";
 
+export class CreateTaskDto implements ICreateTask {
+  @ApiProperty({ example: "Organize lectures." })
+  @IsDefined({ message: "Task title  is required." })
+  @IsString({ message: "Task title  must be string." })
+  @IsNotEmpty({ message: "Task title  cannot be empty." })
+  taskTitle!: string;
 
+  @ApiProperty({ example: "550e8400-e29b-41d4-a716-446655440000" })
+  @IsDefined({ message: "Project ID is required." })
+  @IsUUID("4", { message: "Project ID must be a valid UUID." })
+  projectId!: string;
 
-export class CreateTaskDto implements ICreateTask{
-
-     @ApiProperty({ example: "Organize lectures." })
-      @IsDefined({ message: "Task title  is required." })
-      @IsString({ message: "Task title  must be string." })
-      @IsNotEmpty({ message: "Task title  cannot be empty." })
-    taskTitle!: string;
-
-@ApiProperty({ example: ["task-id-1", "task-id-2"] })
+  @ApiProperty({ example: ["task-id-1", "task-id-2"] })
   @IsOptional()
   @IsArray({ message: "Dependencies must be an array." })
   @IsString({ each: true, message: "Each dependency must be a string." })
@@ -26,66 +43,77 @@ export class CreateTaskDto implements ICreateTask{
   description!: string;
 
   @ApiProperty({
-  example: "2026-12-25T10:00:00.000Z",
-  description: "Task due date and time",
-})
-@IsDefined({ message: "Due date is required." })
-@IsDateString({}, {
-  message: "Due date must be a valid ISO date string.",
-})
-dueDate!: string;
+    example: "2026-12-25T10:00:00.000Z",
+    description: "Task due date and time",
+  })
+  @IsDefined({ message: "Due date is required." })
+  @IsDateString(
+    {},
+    {
+      message: "Due date must be a valid ISO date string.",
+    },
+  )
+  dueDate!: string;
 }
 
-export class AssignTaskDto implements IAssignTask{
-   @ApiProperty({ example: "550e8400-e29b-41d4-a716-446655440000" })
-@IsDefined({ message: "Task ID is required." })
-@IsUUID("4", { message: "Task ID must be a valid UUID." })
-taskId!: string;
+export class AssignTaskDto implements IAssignTask {
+  @ApiProperty({ example: "550e8400-e29b-41d4-a716-446655440000" })
+  @IsDefined({ message: "Task ID is required." })
+  @IsUUID("4", { message: "Task ID must be a valid UUID." })
+  taskId!: string;
 
-
-@ApiProperty({ example: ["user-uuid-1", "user-uuid-2"] })
-@IsDefined({ message: "Members ID is required." })
-@IsArray({ message: "Members ID must be an array." })
-@IsString({ each: true, message: "Each member ID must be a string." })
-membersId!: string[];
+  @ApiProperty({ example: ["user-uuid-1", "user-uuid-2"] })
+  @IsDefined({ message: "Members ID is required." })
+  @IsArray({ message: "Members ID must be an array." })
+  @IsString({ each: true, message: "Each member ID must be a string." })
+  membersId!: string[];
 }
 
+export class UpdateTaskDto implements IUpdateTask {
+  @ApiProperty({ example: "550e8400-e29b-41d4-a716-446655440000" })
+  @IsDefined({ message: "Task ID is required." })
+  @IsUUID("4", { message: "Task ID must be a valid UUID." })
+  taskId!: string;
 
-export class UpdateTaskDto implements IUpdateTask{
+  @ApiProperty({ example: "Organize lectures." })
+  @IsDefined({ message: "Task title is required." })
+  @IsString({ message: "Task title must be a string." })
+  @IsNotEmpty({ message: "Task title cannot be empty." })
+  taskTitle!: string;
 
- @ApiProperty({ example: "550e8400-e29b-41d4-a716-446655440000" })
-@IsDefined({ message: "Task ID is required." })
-@IsUUID("4", { message: "Task ID must be a valid UUID." })
-taskId!: string;
+  @ApiProperty({ example: "Organize lectures." })
+  @IsDefined({ message: "Description is required." })
+  @IsString({ message: "Description must be a string." })
+  @IsNotEmpty({ message: "Description cannot be empty." })
+  description!: string;
 
-@ApiProperty({ example: "Organize lectures." })
-@IsDefined({ message: "Task title is required." })
-@IsString({ message: "Task title must be a string." })
-@IsNotEmpty({ message: "Task title cannot be empty." })
-taskTitle!: string;
+  @ApiProperty({ enum: EStatus, example: EStatus.PROGRESS })
+  @IsDefined({ message: "Status is required." })
+  @IsEnum(EStatus, { message: "Invalid task status." })
+  status!: EStatus;
 
+  @ApiProperty({ enum: EPriority, example: EPriority.HIGH })
+  @IsDefined({ message: "Priority is required." })
+  @IsEnum(EPriority, { message: "Invalid task priority." })
+  priority!: EPriority;
 
-@ApiProperty({ example: "Organize lectures." })
-@IsDefined({ message: "Description is required." })
-@IsString({ message: "Description must be a string." })
-@IsNotEmpty({ message: "Description cannot be empty." })
-description!: string;
+  @ApiProperty({ example: "2026-12-25T10:00:00.000Z" })
+  @IsDefined({ message: "Due date is required." })
+  @IsDateString({}, { message: "Due date must be a valid ISO date string." })
+  dueDate!: string;
+}
 
+export class DeleteTaskDto implements IDeleteTask {
+  @ApiProperty({ example: "550e8400-e29b-41d4-a716-446655440000" })
+  @IsDefined({ message: "Task ID is required." })
+  @IsUUID("4", { message: "Task ID must be a valid UUID." })
+  taskId!: string;
+}
 
-@ApiProperty({ enum: EStatus, example: EStatus.PROGRESS })
-@IsDefined({ message: "Status is required." })
-@IsEnum(EStatus, { message: "Invalid task status." })
-status!: EStatus;
+export class GetAllTaskByProjectId implements IGetAllTaskByProjectId{
 
-
-@ApiProperty({ enum: EPriority, example: EPriority.HIGH })
-@IsDefined({ message: "Priority is required." })
-@IsEnum(EPriority, { message: "Invalid task priority." })
-priority!: EPriority;
-
-
-@ApiProperty({ example: "2026-12-25T10:00:00.000Z" })
-@IsDefined({ message: "Due date is required." })
-@IsDateString({}, { message: "Due date must be a valid ISO date string." })
-dueDate!: string;
+  @ApiProperty({ example: "550e8400-e29b-41d4-a716-446655440000" })
+  @IsDefined({ message: "Project ID is required." })
+  @IsUUID("4", { message: "Project ID must be a valid UUID." })
+  projectId!: string;
 }
