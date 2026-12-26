@@ -1,12 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
 import {
-  IAssignTask,
-  ICreateTask,
-  IDeleteTask,
-  IGetAllTaskByProjectId,
-  IUpdateTask,
-} from "../interface/task.interface";
-import {
   IsArray,
   IsDateString,
   IsDefined,
@@ -16,7 +9,17 @@ import {
   IsString,
   IsUUID,
 } from "class-validator";
-import { EStatus, EPriority } from "../interface/task.interface";
+import {
+  EPriority,
+  EStatus,
+  IAssignTask,
+  ICreateComment,
+  ICreateTask,
+  IDeleteTask,
+
+  IGetAllTaskByProjectId,
+  IUpdateTask,
+} from "../interface/task.interface";
 
 export class CreateTaskDto implements ICreateTask {
   @ApiProperty({ example: "Organize lectures." })
@@ -117,3 +120,27 @@ export class GetAllTaskByProjectId implements IGetAllTaskByProjectId{
   @IsUUID("4", { message: "Project ID must be a valid UUID." })
   projectId!: string;
 }
+
+
+export class CreateCommentDto implements ICreateComment{
+  @ApiProperty({ example: "550e8400-e29b-41d4-a716-446655440000" })
+  @IsDefined({ message: "Task ID is required." })
+  @IsUUID("4", { message: "Task ID must be a valid UUID." })
+  taskId!: string;
+
+  @ApiProperty({ example: "Organize lectures properly." })
+  @IsDefined({ message: "Comment is required." })
+  @IsString({ message: "Comment must be a string." })
+  @IsNotEmpty({ message: "Comment cannot be empty." })
+  comment!: string;
+
+  @ApiProperty({ example: "John Doe." })
+  @IsDefined({ message: "Commenter name  is required." })
+  @IsString({ message: "Commenter name  must be a string." })
+  @IsNotEmpty({ message: "Commenter name  cannot be empty." })
+  from!: string;
+}
+
+
+
+

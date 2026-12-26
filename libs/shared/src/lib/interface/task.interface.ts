@@ -43,3 +43,12 @@ export interface IDeleteTask{
 export interface IGetAllTaskByProjectId{
     projectId:string
 }
+
+
+export interface ICreateComment{
+    taskId:string
+    comment:string
+    from:string
+}
+
+

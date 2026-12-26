@@ -3,7 +3,7 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import { IAssignTask, ICreateTask, IDeleteTask, IGetAllTaskByProjectId, IUpdateTask, success } from "@nexus/shared";
+import { IAssignTask, ICreateComment, ICreateTask, IDeleteTask, IGetAllTaskByProjectId, IUpdateTask, success } from "@nexus/shared";
 import { PrismaService } from "./prisma/prisma.service";
 
 @Injectable()
@@ -110,7 +110,11 @@ export class AppService {
       where:{
         projectId:data.projectId
         
+      },
+      include:{
+        comments:true
       }
+     
     })
     if(!tasks){
       throw new NotFoundException("Tasks not found");
@@ -119,6 +123,37 @@ export class AppService {
     return success("Task]s found.")
 
   }
+
+  async createComment(data:ICreateComment){
+
+    const newComment = await this.prisma.comment.create({
+      data:{
+        from:data.from,
+        message:data.comment,
+        to:data.taskId,
+        task:{
+          connect:{
+            id:data.taskId
+          }
+        }
+      }
+    })
+
+    if(!newComment){
+      throw new ServiceUnavailableException("Couldnot send comment.")
+    }
+    return success("Commented",newComment)
+
+  }
+
+  
+
+
+
+
+
+
+
 
 
 
