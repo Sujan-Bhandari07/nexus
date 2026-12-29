@@ -16,7 +16,7 @@ export enum Priority {
 interface ICreateProject{
     projectName:string
     description:string
-    deadLine:Date
+    deadLine:string
     status:Status
     priority:Priority
 

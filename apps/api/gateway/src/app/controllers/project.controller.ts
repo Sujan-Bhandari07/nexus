@@ -1,10 +1,12 @@
-import { Body, Controller, Get, Inject, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { CreateProjectDto, GetAllProjectByOrganizationDto, GetProjectByIdDto, UpdateProjectDto } from '@nexus/shared';
 import { firstValueFrom } from 'rxjs';
+import { AuthGuard, IAuthReq } from '../guards/auth.guard';
 
 @ApiTags("project")
+@UseGuards(AuthGuard)
 @Controller("project")
 export class ProjectController {
   constructor(@Inject("PROJECT_SERVICE") private readonly projectClient:ClientProxy) {}
@@ -16,10 +18,11 @@ export class ProjectController {
 @ApiResponse({ status: 500, description: "Internal server error." })
   @Post("createProject")
   createProject(
-    @Body() data:CreateProjectDto
+    @Body() data:CreateProjectDto,
+    @Req() req:IAuthReq,
   ) {
     return firstValueFrom(
-      this.projectClient.send("createProject", data),
+      this.projectClient.send("createProject", { ...data, actorId: req.user }),
     );
   }
 
@@ -31,10 +34,11 @@ export class ProjectController {
 @ApiResponse({ status: 404, description: "Project not found." })
   @Get("getProjectById")
   getProjectById(
-    @Param() data:GetProjectByIdDto
+    @Query("projectId") projectId:string,
+    @Req() req:IAuthReq,
   ) {
     return firstValueFrom(
-      this.projectClient.send("getProjectById", data),
+      this.projectClient.send("getProjectById", { projectId, actorId: req.user } as GetProjectByIdDto),
     );
   }
 
@@ -46,10 +50,11 @@ export class ProjectController {
 @ApiResponse({ status: 404, description: "Projects not found." })
   @Get("getAllProjectByOrganization")
   getAllProjectByOrganization(
-    @Param() data:GetAllProjectByOrganizationDto
+    @Query("organizationId") organizationId:string,
+    @Req() req:IAuthReq,
   ) {
     return firstValueFrom(
-      this.projectClient.send("getAllProjectByOrganization", data),
+      this.projectClient.send("getAllProjectByOrganization", { organizationId, actorId: req.user } as GetAllProjectByOrganizationDto),
     );
   }
 
@@ -61,10 +66,11 @@ export class ProjectController {
 @ApiResponse({ status: 503, description: "Service unavailable." })
   @Post("updateProject")
   updateProject(
-    @Body() data:UpdateProjectDto
+    @Body() data:UpdateProjectDto,
+    @Req() req:IAuthReq,
   ) {
     return firstValueFrom(
-      this.projectClient.send("updateProject", data),
+      this.projectClient.send("updateProject", { ...data, actorId: req.user }),
     );
   }
 
@@ -77,10 +83,11 @@ export class ProjectController {
 @ApiResponse({ status: 503, description: "Service unavailable." })
   @Get("getProjectMembers")
   getProjectMembers(
-    @Param() data:UpdateProjectDto
+    @Query("projectId") projectId:string,
+    @Req() req:IAuthReq,
   ) {
     return firstValueFrom(
-      this.projectClient.send("getProjectMembers", data),
+      this.projectClient.send("getProjectMembers", { projectId, actorId: req.user }),
     );
   }
 

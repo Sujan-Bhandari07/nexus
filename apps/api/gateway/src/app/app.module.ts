@@ -4,16 +4,29 @@ import { Module } from "@nestjs/common";
 import { GraphQLModule } from "@nestjs/graphql";
 import { ApolloDriver, ApolloDriverConfig } from "@nestjs/apollo";
 import { join } from "path";
-import { UsersResolver } from "./graphql/user.resolver";
+import { WorkspaceResolver } from "./graphql/workspace.resolver";
+import { JsonScalar } from "./graphql/json.scalar";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { JwtModule } from "@nestjs/jwt";
 import { AuthController } from "./controllers/auth.controller";
 import { OrganizationController } from "./controllers/organization.controller";
 import { ProjectController } from "./controllers/project.controller";
+import { TaskController } from "./controllers/task.controller";
+import { NotificationController } from "./controllers/notification.controller";
+import { ChatController } from "./controllers/chat.controller";
+import { AiController } from "./controllers/ai.controller";
+import { ChatGateway } from "./gateways/chat.gateway";
+import { PaymentController } from "./controllers/payment.controller";
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: [
+        join(process.cwd(), "apps/api/gateway/.env"),
+        join(process.cwd(), ".env"),
+      ],
+    }),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -32,6 +45,7 @@ import { ProjectController } from "./controllers/project.controller";
       ), // code-first
       sortSchema: true,
       graphiql: true,
+      context: ({ req }) => ({ req }),
     }),
     ClientsModule.registerAsync([
       {
@@ -75,11 +89,74 @@ import { ProjectController } from "./controllers/project.controller";
           },
         }),
       },
-
-
+      {
+        name: "TASK_SERVICE",
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (config: ConfigService) => ({
+          transport: Transport.RMQ,
+          options: {
+            urls: [config.getOrThrow<string>("RABBITMQ_URL")],
+            queue: config.getOrThrow<string>("TASK_QUEUE"),
+            queueOptions: { durable: true },
+          },
+        }),
+      },
+      {
+        name: "NOTIFICATION_SERVICE",
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (config: ConfigService) => ({
+          transport: Transport.RMQ,
+          options: {
+            urls: [config.getOrThrow<string>("RABBITMQ_URL")],
+            queue: config.getOrThrow<string>("NOTIFICATION_QUEUE"),
+            queueOptions: { durable: true },
+          },
+        }),
+      },
+      {
+        name: "CHAT_SERVICE",
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (config: ConfigService) => ({
+          transport: Transport.RMQ,
+          options: {
+            urls: [config.getOrThrow<string>("RABBITMQ_URL")],
+            queue: config.getOrThrow<string>("CHAT_QUEUE"),
+            queueOptions: { durable: true },
+          },
+        }),
+      },
+      {
+        name: "AI_SERVICE",
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (config: ConfigService) => ({
+          transport: Transport.RMQ,
+          options: {
+            urls: [config.getOrThrow<string>("RABBITMQ_URL")],
+            queue: config.getOrThrow<string>("AI_QUEUE"),
+            queueOptions: { durable: true },
+          },
+        }),
+      },
+      {
+        name: "PAYMENT_SERVICE",
+        imports: [ConfigModule],
+        inject: [ConfigService],
+        useFactory: (config: ConfigService) => ({
+          transport: Transport.RMQ,
+          options: {
+            urls: [config.getOrThrow<string>("RABBITMQ_URL")],
+            queue: config.getOrThrow<string>("PAYMENT_QUEUE"),
+            queueOptions: { durable: true },
+          },
+        }),
+      },
     ]),
   ],
-  controllers: [AuthController,OrganizationController,ProjectController],
-  providers: [UsersResolver],
+  controllers: [AuthController,OrganizationController,ProjectController,TaskController,NotificationController,ChatController,AiController,PaymentController],
+  providers: [WorkspaceResolver, JsonScalar, ChatGateway],
 })
 export class AppModule {}

@@ -11,7 +11,7 @@ export class PrismaService
     super({
       adapter: new PrismaNeon(
         { connectionString: process.env.DATABASE_URL },
-        { schema: 'users' }, // must match the config above
+        { schema: 'organization' },
       ),
     });
   }

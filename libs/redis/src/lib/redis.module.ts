@@ -2,6 +2,7 @@ import { DynamicModule, Global, Inject, Module, OnApplicationShutdown } from '@n
 import Redis, { RedisOptions } from 'ioredis';
 import { redisConfig } from './redis.config';
 import { REDIS_CLIENT } from './redis.constant';
+import { CacheService } from './cache.service';
 
 @Global()
 @Module({})
@@ -12,12 +13,13 @@ export class RedisModule implements OnApplicationShutdown {
     return {
       module: RedisModule,
       providers: [
+        CacheService,
         {
           provide: REDIS_CLIENT,
           useFactory: () => new Redis({ ...redisConfig(), ...options }),
         },
       ],
-      exports: [REDIS_CLIENT],
+      exports: [REDIS_CLIENT, CacheService],
     };
   }
 

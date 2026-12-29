@@ -2,19 +2,72 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-type Nested {
-  how: String!
-  meo: String!
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+"""Arbitrary JSON data returned by existing Nexus service contracts."""
+scalar JSON
+
+type Mutation {
+  addProjectMembers(input: JSON!): JSON!
+  assignTask(input: JSON!): JSON!
+  createChat(input: JSON!): JSON!
+  createOrganizationInvitation(input: JSON!): JSON!
+  createProject(input: JSON!): JSON!
+  createTask(input: JSON!): JSON!
+  createTaskComment(input: JSON!): JSON!
+  deleteOrganization(organizationId: ID!): JSON!
+  deleteTask(taskId: ID!): JSON!
+  editMessage(content: String!, messageId: ID!): JSON!
+  initiatePayment(input: JSON!): JSON!
+  markAllNotificationsRead: JSON!
+  markNotificationRead(notificationId: ID!): JSON!
+  removeProjectMember(input: JSON!): JSON!
+  sendMessage(chatId: ID!, content: String!): JSON!
+  updateOrganization(input: JSON!): JSON!
+  updateProfile(input: JSON!): JSON!
+  updateProject(input: JSON!): JSON!
+  updateProjectMemberRole(input: JSON!): JSON!
+  updateTask(input: JSON!): JSON!
+  verifyPayment(transactionUUID: String!): JSON!
+}
+
+type OrganizationSubscriptionGraph {
+  currentPeriodEnd: DateTime
+  id: ID!
+  organizationId: ID!
+  plan: SubscriptionPlanGraph
+  planId: ID!
+  status: String
 }
 
 type Query {
-  user: UserGraph
+  chatMessages(chatId: ID!, limit: Int, page: Int): JSON!
+  chats: JSON!
+  me: JSON!
+  notifications(input: JSON): JSON!
+  organization(organizationId: ID!): JSON!
+  organizationInvitations(organizationId: ID!): JSON!
+  organizationMembers(organizationId: ID!): JSON!
+  organizationSubscription(organizationId: ID!): OrganizationSubscriptionGraph
+  organizations: JSON!
+  paymentHistory(organizationId: ID!): JSON!
+  project(projectId: ID!): JSON!
+  projectMembers(projectId: ID!): JSON!
+  projects(organizationId: ID!): JSON!
+  searchUsers(query: String!): JSON!
+  subscriptionPlans: JSON!
+  tasks(projectId: ID!): JSON!
+  unreadNotificationCount: JSON!
 }
 
-type UserGraph {
-  email: String!
+type SubscriptionPlanGraph {
+  active: Boolean!
   id: ID!
+  intervalDays: Float!
   name: String!
-  nested: Nested!
-  password: String!
+  priceAmount: String!
+  seatLimit: Float!
 }

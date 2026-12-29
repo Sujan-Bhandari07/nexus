@@ -3,12 +3,17 @@
  * This is only a minimal backend to get started.
  */
 
-import 'dotenv/config';
+import dotenv from 'dotenv';
+import { join } from 'path';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
 import { Transport, MicroserviceOptions } from '@nestjs/microservices';
 import { ServiceExceptionFilter } from '@nexus/filters';
+import { requireEnvironmentVariable } from '@nexus/shared';
+
+dotenv.config({ path: join(process.cwd(), 'apps/api/project/.env') });
+dotenv.config({ path: join(process.cwd(), '.env') });
 
 
 
@@ -19,8 +24,8 @@ async function bootstrap() {
     {
       transport: Transport.RMQ,
       options: {
-        urls: [process.env.RABBITMQ_URL],
-        queue: process.env.PROJECT_QUEUE || 'project_queue',
+        urls: [requireEnvironmentVariable('RABBITMQ_URL', 'Project')],
+        queue: requireEnvironmentVariable('PROJECT_QUEUE', 'Project'),
         queueOptions: {
           durable: true,
         },

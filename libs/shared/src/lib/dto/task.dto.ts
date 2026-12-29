@@ -1,4 +1,4 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import {
   IsArray,
   IsDateString,
@@ -57,6 +57,16 @@ export class CreateTaskDto implements ICreateTask {
     },
   )
   dueDate!: string;
+
+  @ApiPropertyOptional({ enum: EPriority, example: EPriority.MEDIUM })
+  @IsOptional()
+  @IsEnum(EPriority, { message: "Invalid task priority." })
+  priority?: EPriority;
+
+  @ApiPropertyOptional({ enum: EStatus, example: EStatus.PROGRESS })
+  @IsOptional()
+  @IsEnum(EStatus, { message: "Invalid task status." })
+  status?: EStatus;
 }
 
 export class AssignTaskDto implements IAssignTask {

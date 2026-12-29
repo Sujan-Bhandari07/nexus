@@ -3,6 +3,7 @@ import {
   Inject,
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
@@ -15,6 +16,8 @@ import {
   IManualLogin,
   IManualSignUp,
   IUpdateProfile,
+  EmailNotificationEvent,
+  publishEmailNotification,
   success,
 } from "@nexus/shared";
 import { getAuth } from "firebase-admin/auth";
@@ -23,14 +26,19 @@ import { getFirebaseApp } from "./config/firebase";
 import { PrismaService } from "./prisma/prisma.service";
 import bcrypt from "bcrypt";
 import { defaultProfilePic } from "../static/default.profilepic";
+import { ClientProxy } from "@nestjs/microservices";
 
 @Injectable()
 export class AppService {
+  private readonly logger = new Logger(AppService.name);
+
   constructor(
     @Inject(REDIS_CLIENT) private readonly redis: Redis,
     private readonly media: MediaClient,
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    @Inject("NOTIFICATION_SERVICE")
+    private readonly notificationClient: ClientProxy,
   ) {}
 
   async loginWithGoogle(data: IGoogleLogin) {
@@ -50,6 +58,7 @@ export class AppService {
           profilePic: decoded.picture,
         },
       });
+      this.publishWelcomeEmail(user.id, user.fullName);
     }
     if (!user) {
       throw new InternalServerErrorException(
@@ -113,15 +122,12 @@ export class AppService {
     const buffer = Buffer.from(defaultProfilePic.split(",")[1], "base64");
     const base64String = `data:image/jpeg;base64,${buffer.toString("base64")}`;
 
-    console.log(data, "data from service file");
     const profilePic = await this.media.upload(base64String, "proflie");
     if (!profilePic) {
       throw new InternalServerErrorException(
         "Something went wrong with Media Service.",
       );
     }
-
-    console.log("updated");
 
     const newUser = await this.prisma.auth.create({
       data: {
@@ -136,6 +142,7 @@ export class AppService {
         "Couldnot creatre user.Pls try again",
       );
     }
+    this.publishWelcomeEmail(newUser.id, newUser.fullName);
 
     const token = await this.jwtService.signAsync({ id: newUser.id });
     return {
@@ -208,6 +215,16 @@ export class AppService {
       },
     });
 
+    if (password) {
+      const event: EmailNotificationEvent = {
+        eventId: `password-changed:${updatedUser.id}:${updatedUser.updatedAt.toISOString()}`,
+        type: "PASSWORD_CHANGED",
+        recipientUserId: updatedUser.id,
+        data: {},
+      };
+      publishEmailNotification(this.notificationClient, this.logger, event);
+    }
+
     return success("User updated successfully.", updatedUser);
   }
 
@@ -219,11 +236,40 @@ export class AppService {
         }
       },
       select:{
+        id:true,
         fullName:true,email:true,profilePic:true
       }
     })
 
     return members
 
+  }
+
+  async searchUsers(data: { query: string; limit?: number }) {
+    const query = data.query.trim();
+    if (query.length < 2) return success("Enter at least two characters to search.", []);
+    const limit = Math.min(Math.max(data.limit ?? 20, 1), 50);
+    const users = await this.prisma.auth.findMany({
+      where: {
+        OR: [
+          { fullName: { contains: query, mode: "insensitive" } },
+          { email: { contains: query, mode: "insensitive" } },
+        ],
+      },
+      select: { id: true, fullName: true, email: true, profilePic: true },
+      orderBy: { fullName: "asc" },
+      take: limit,
+    });
+    return success("Users found.", users);
+  }
+
+  private publishWelcomeEmail(userId: string, fullName: string): void {
+    const event: EmailNotificationEvent = {
+      eventId: `welcome:${userId}`,
+      type: "WELCOME",
+      recipientUserId: userId,
+      data: { fullName },
+    };
+    publishEmailNotification(this.notificationClient, this.logger, event);
   }
 }

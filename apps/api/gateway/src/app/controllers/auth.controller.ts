@@ -32,6 +32,13 @@ import { Response } from "express";
 import { firstValueFrom } from "rxjs";
 import { AuthGuard, IAuthReq } from "../guards/auth.guard";
 
+const authCookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  path: "/",
+};
+
 @ApiTags("auth")
 @Controller("auth")
 export class AuthController {
@@ -61,7 +68,7 @@ export class AuthController {
     const response = await firstValueFrom(
       this.authClient.send("loginWithGoogle", data),
     );
-    res.cookie("token", response.token);
+    res.cookie("token", response.token, authCookieOptions);
     return {
       success: true,
       message: "Login successfull",
@@ -95,7 +102,7 @@ export class AuthController {
     const response = await firstValueFrom(
       this.authClient.send("manualLogin", data),
     );
-    res.cookie("token", response.token);
+    res.cookie("token", response.token, authCookieOptions);
     return {
       success: true,
       message: "Login successfull",
@@ -129,7 +136,7 @@ export class AuthController {
     const response = await firstValueFrom(
       this.authClient.send("manualSignUp", data),
     );
-    res.cookie("token", response.token);
+    res.cookie("token", response.token, authCookieOptions);
     return {
       success: true,
       message: "SignUp successfull",
@@ -144,7 +151,7 @@ export class AuthController {
   })
   @ApiOkResponse({ description: "Logout successfull ." })
   async logout(@Res({ passthrough: true }) res: Response) {
-    res.clearCookie("token");
+    res.clearCookie("token", authCookieOptions);
     return {
       success: true,
       message: "Logout successfull",
@@ -195,14 +202,15 @@ export class AuthController {
   )
   async updateProfile(
     @Body() data: GUpdateProfileDto,
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Req() req: IAuthReq,
   ) {
-    const image = file.buffer;
-    const pp = image.toString("base64");
+    const pp = file?.buffer.toString("base64");
 
     return firstValueFrom(
       this.authClient.send("updateProfile", {
         ...data,
+        id: req.user,
         ...(file && { profilePic: pp }),
       }),
     );

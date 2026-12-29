@@ -32,6 +32,8 @@ model Project {
   projectName  String
   description  String
   members      String[]
+  ownerId      String?
+  memberRoles  Json     @default("{}")
   deadLine     DateTime
   status       Status   @default(PLANNING)
   priority     Priority @default(LOW)

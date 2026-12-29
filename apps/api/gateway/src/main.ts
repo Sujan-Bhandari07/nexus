@@ -11,6 +11,11 @@ import { writeFileSync } from "fs";
 import cookieParser from "cookie-parser"
 import { join } from "path";
 import { GatewayExceptionFilter } from "@nexus/filters";
+import dotenv from "dotenv";
+import { requireEnvironmentVariable } from "@nexus/shared";
+
+dotenv.config({ path: join(process.cwd(), "apps/api/gateway/.env") });
+dotenv.config({ path: join(process.cwd(), ".env") });
 
 async function bootstrap() {
   process.title = "gateway";
@@ -51,7 +56,16 @@ async function bootstrap() {
   const globalPrefix = "api";
   app.setGlobalPrefix(globalPrefix);
   app.use(cookieParser())
-  const port = process.env.GATEWAY_PORT;
+  const allowedOrigins = requireEnvironmentVariable("FRONTEND_URL", "Gateway")
+    .split(",")
+    .map((origin) => new URL(origin.trim()).origin);
+  app.enableCors({
+    origin: allowedOrigins,
+    credentials: true,
+    methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  });
+  const port = requireEnvironmentVariable("GATEWAY_PORT", "Gateway");
   app.useGlobalFilters(new GatewayExceptionFilter());
   await app.listen(port);
   Logger.log(

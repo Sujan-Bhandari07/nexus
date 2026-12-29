@@ -20,6 +20,8 @@ export interface ICreateTask {
     dueDate:string
     projectId:string
     dependencies:string[]
+    priority?:EPriority
+    status?:EStatus
 }
 
 export interface IAssignTask{

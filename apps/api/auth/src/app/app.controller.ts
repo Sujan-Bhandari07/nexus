@@ -58,6 +58,11 @@ export class AppController {
 
   }
 
+  @MessagePattern("searchUsers")
+  searchUsers(@Payload() data: { query: string; limit?: number }) {
+    return this.appService.searchUsers(data);
+  }
+
 
 
 

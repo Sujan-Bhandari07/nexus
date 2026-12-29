@@ -45,14 +45,12 @@ priority!: Priority;
 
 
   @ApiProperty({
-    example: "2027-02-15T00:00:00.000Z",
-    type: Date,
+    example: "2027-02-15T00:00",
+    type: String,
   })
   @IsDefined({ message: "Deadline is required." })
-  @Type(() => Date)
-@IsDateString({}, { message: "Deadline must be a valid date." })
-
-  deadLine!: Date;
+  @IsDateString({}, { message: "Deadline must be a valid date." })
+  deadLine!: string;
 
   @ApiProperty({ example: "Gothalo Ai is the multi agent .." })
   @IsDefined({ message: "Project description  is required." })
@@ -106,10 +104,10 @@ priority?: Priority;
 @IsEnum(Status, { message: "Invalid project status." })
 status?: Status;
 
-@ApiPropertyOptional({ example: "2027-02-15T00:00:00.000Z", type: String, format: "date-time" })
+@ApiPropertyOptional({ example: "2027-02-15T00:00", type: String, format: "date-time" })
 @IsOptional()
 @IsDateString({}, { message: "Deadline must be a valid date." })
-deadLine?: Date;
+deadLine?: string;
 
 @ApiPropertyOptional({ example: "AI-powered team management platform." })
 @IsOptional()

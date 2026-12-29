@@ -8,6 +8,12 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
 import{MicroserviceOptions,Transport} from "@nestjs/microservices"
 import {ServiceExceptionFilter} from "@nexus/filters"
+import dotenv from "dotenv"
+import { join } from "path"
+import { requireEnvironmentVariable } from "@nexus/shared"
+
+dotenv.config({ path: join(process.cwd(), "apps/api/task/.env") });
+dotenv.config({ path: join(process.cwd(), ".env") });
 
 
 async function bootstrap() {
@@ -17,8 +23,8 @@ async function bootstrap() {
     {
       transport: Transport.RMQ,
       options: {
-        urls: [process.env.RABBITMQ_URL],
-        queue: process.env.TASK_QUEUE ,
+        urls: [requireEnvironmentVariable("RABBITMQ_URL", "Task")],
+        queue: requireEnvironmentVariable("TASK_QUEUE", "Task"),
         queueOptions: {
           durable: true,
         },

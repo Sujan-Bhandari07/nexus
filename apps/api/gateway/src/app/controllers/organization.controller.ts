@@ -4,8 +4,11 @@ import {
   Controller,
   Get,
   Inject,
-  Param,
+  Query,
   Post,
+  UsePipes,
+  ValidationPipe,
+  ServiceUnavailableException,
 
   UploadedFile,
   UseInterceptors,
@@ -13,15 +16,90 @@ import {
 import { ClientProxy } from "@nestjs/microservices";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBody, ApiConsumes, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
-import { DeleteOrganizationByIdDto, GCreateOrganizationDto,SCreateOrganizationDto, GetOrganizationByIdDto, GUpdateOrganizationLogoDto, ToggleSuspendOrganizationByIdDto, UpdateOrganizationAdminDto, UpdateOrganizationDto } from "@nexus/shared";
-import { firstValueFrom } from "rxjs";
+import { DeleteOrganizationByIdDto, GCreateOrganizationDto,SCreateOrganizationDto, GetOrganizationByIdDto, GUpdateOrganizationLogoDto, RespondInvitationDto, ToggleSuspendOrganizationByIdDto, UpdateOrganizationAdminDto, UpdateOrganizationDto } from "@nexus/shared";
+import { firstValueFrom, TimeoutError, timeout } from "rxjs";
+import { AuthGuard, IAuthReq } from "../guards/auth.guard";
+import { Req, UseGuards } from "@nestjs/common";
 
 @ApiTags("organization")
+@UseGuards(AuthGuard)
 @Controller("organization")
 export class OrganizationController {
   constructor(
     @Inject("ORGANIZATION_SERVICE")
-    private readonly organizationClient: ClientProxy) {}
+    private readonly organizationClient: ClientProxy,
+    @Inject("AUTH_SERVICE")
+    private readonly authClient: ClientProxy,
+  ) {}
+
+  @Post("invitations")
+  createInvitation(@Req() req: IAuthReq, @Body() body: { organizationId: string; email: string; role?: string }) {
+    return firstValueFrom(this.organizationClient.send("createInvitation", { ...body, actorId: req.user }));
+  }
+
+  @Get("invitations")
+  listInvitations(@Req() req: IAuthReq, @Query("organizationId") organizationId: string) {
+    return firstValueFrom(this.organizationClient.send("listInvitations", { organizationId, actorId: req.user }));
+  }
+
+  @Get("invitations/validate")
+  validateInvitation(@Query("token") token: string) {
+    return firstValueFrom(this.organizationClient.send("validateInvitation", { token }));
+  }
+
+  @Post("invitations/accept")
+  async acceptInvitation(@Req() req: IAuthReq, @Body("token") token: string) {
+    const profileResponse = await firstValueFrom(this.authClient.send("getProfile", { id: req.user }));
+    const actorEmail = profileResponse?.data?.email;
+    if (typeof actorEmail !== "string" || !actorEmail.trim()) {
+      throw new BadRequestException("The authenticated user email is unavailable.");
+    }
+    return firstValueFrom(this.organizationClient.send("acceptInvitation", {
+      token,
+      actorId: req.user,
+      actorEmail: actorEmail.trim().toLowerCase(),
+    }));
+  }
+
+  @Post("invitations/respond")
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async respondInvitation(@Req() req: IAuthReq, @Body() body: RespondInvitationDto) {
+    const profileResponse = await firstValueFrom(this.authClient.send("getProfile", { id: req.user }));
+    const actorEmail = profileResponse?.data?.email;
+    if (typeof actorEmail !== "string" || !actorEmail.trim()) {
+      throw new BadRequestException("The authenticated user email is unavailable.");
+    }
+    return firstValueFrom(this.organizationClient.send("respondInvitation", {
+      invitationId: body.invitationId,
+      status: body.status,
+      actorId: req.user,
+      actorEmail: actorEmail.trim().toLowerCase(),
+    }));
+  }
+
+  @Post("invitations/reject")
+  async rejectInvitation(@Req() req: IAuthReq, @Body("token") token: string) {
+    const profileResponse = await firstValueFrom(this.authClient.send("getProfile", { id: req.user }));
+    const actorEmail = profileResponse?.data?.email;
+    if (typeof actorEmail !== "string" || !actorEmail.trim()) {
+      throw new BadRequestException("The authenticated user email is unavailable.");
+    }
+    return firstValueFrom(this.organizationClient.send("rejectInvitation", {
+      token,
+      actorId: req.user,
+      actorEmail: actorEmail.trim().toLowerCase(),
+    }));
+  }
+
+  @Post("invitations/:invitationId/cancel")
+  cancelInvitation(@Req() req: IAuthReq, @Query("invitationId") invitationId: string) {
+    return firstValueFrom(this.organizationClient.send("cancelInvitation", { invitationId, actorId: req.user }));
+  }
+
+  @Post("invitations/:invitationId/resend")
+  resendInvitation(@Req() req: IAuthReq, @Query("invitationId") invitationId: string) {
+    return firstValueFrom(this.organizationClient.send("resendInvitation", { invitationId, actorId: req.user }));
+  }
 
 
     @ApiOperation({ summary: "Create a new organization" })
@@ -43,15 +121,28 @@ export class OrganizationController {
   createOrganization(
     @Body() data: GCreateOrganizationDto,
     @UploadedFile() file: Express.Multer.File,
+    @Req() req: IAuthReq,
   ) {
+    if (!file) {
+      throw new BadRequestException("Organization logo is required.");
+    }
     const buffer = file.buffer.toString("base64");
 
     return firstValueFrom(
       this.organizationClient.send("createOrganization", {
         ...data,
+        admin: req.user,
         logo: buffer,
-      }),
-    );
+        actorId: req.user,
+      }).pipe(timeout({ first: 55_000 })),
+    ).catch((error: unknown) => {
+      if (error instanceof TimeoutError) {
+        throw new ServiceUnavailableException(
+          "Organization creation is taking longer than expected. Retry using the same organization email.",
+        );
+      }
+      throw error;
+    });
   }
 
   @ApiOperation({ summary: "Get organization by ID" })
@@ -59,18 +150,30 @@ export class OrganizationController {
 @ApiResponse({ status: 200, description: "Organization found successfully." })
 @ApiResponse({ status: 404, description: "Organization not found." })
   @Get("getOrganizationById")
-  getOrganizationById(@Param() data: GetOrganizationByIdDto) {
+  getOrganizationById(
+    @Query("organizationId") organizationId: string,
+    @Req() req: IAuthReq,
+  ) {
     return firstValueFrom(
-      this.organizationClient.send("getOrganizationById", data),
+      this.organizationClient.send("getOrganizationById", {
+        organizationId,
+        actorId: req.user,
+      } as GetOrganizationByIdDto & { actorId: string }),
     );
   }
 @ApiOperation({ summary: "Get all organizations" })
 @ApiResponse({ status: 200, description: "Organizations retrieved successfully." })
 @ApiResponse({ status: 404, description: "No organizations found." })
   @Get("getAllOrganization")
-  getAllOrganization() {
+async getAllOrganization(@Req() req: IAuthReq) {
+  const profile = await firstValueFrom(
+    this.authClient.send("getProfile", { id: req.user }),
+  );
     return firstValueFrom(
-      this.organizationClient.send("getAllOrganization", {}),
+    this.organizationClient.send("getAllOrganization", {
+      actorId: req.user,
+      isSuperAdmin: profile?.data?.platformRole === "SUPER_ADMIN",
+    }),
     );
   }
 
@@ -95,10 +198,14 @@ export class OrganizationController {
 @ApiResponse({ status: 404, description: "Organization not found." })
    @Post("deleteOrganization")
   deleteOrganization(
-    @Param() data:DeleteOrganizationByIdDto
+    @Query("organizationId") organizationId: string,
+    @Req() req: IAuthReq,
   ) {
     return firstValueFrom(
-      this.organizationClient.send("deleteOrganization", data),
+      this.organizationClient.send("deleteOrganization", {
+        organizationId,
+        actorId: req.user,
+      } as DeleteOrganizationByIdDto & { actorId: string }),
     );
   }
 
@@ -106,10 +213,14 @@ export class OrganizationController {
 
    @Post("updateOrganization")
   updateOrganization(
-    @Body() data:UpdateOrganizationDto
+    @Body() data: UpdateOrganizationDto,
+    @Req() req: IAuthReq,
   ) {
     return firstValueFrom(
-      this.organizationClient.send("updateOrganization", data),
+      this.organizationClient.send("updateOrganization", {
+        ...data,
+        actorId: req.user,
+      }),
     );
   }
 
@@ -126,13 +237,18 @@ export class OrganizationController {
   )
 
   updateOrganizationLogo(
-    @Param("organizationId") data:GUpdateOrganizationLogoDto,
-    @UploadedFile() file:Express.Multer.File
+    @Query("organizationId") organizationId: string,
+    @UploadedFile() file: Express.Multer.File,
+    @Req() req: IAuthReq,
   ) {
-      const buffer =  file.buffer.toString("base64")
+      const buffer = file.buffer.toString("base64");
 
     return firstValueFrom(
-      this.organizationClient.send("updateOrganizationLogo", {...data,logo:buffer}),
+      this.organizationClient.send("updateOrganizationLogo", {
+        organizationId,
+        logo: buffer,
+        actorId: req.user,
+      } as GUpdateOrganizationLogoDto & { actorId: string }),
     );
   }
 

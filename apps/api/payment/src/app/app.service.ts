@@ -1,9 +1,11 @@
 import {
   BadGatewayException,
   BadRequestException,
+  ConflictException,
   Injectable,
+  NotFoundException,
 } from "@nestjs/common";
-import { PrismaService } from "./prisma/prisma.service";
+import { ConfigService } from "@nestjs/config";
 import {
   ICreatePayment,
   IVerifyPayment,
@@ -11,44 +13,107 @@ import {
   success,
 } from "@nexus/shared";
 import * as cp from "crypto-js";
+import { PrismaService } from "./prisma/prisma.service";
 
 @Injectable()
 export class AppService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: ConfigService,
+  ) {}
 
   async generateSignature(data: ICreatePayment) {
-    const { amount, productCode, transactionUUID, senderID, receiverID } = data;
-    const hash = `total_amount=${amount},transaction_uuid=${transactionUUID},product_code=${productCode}`;
-    const sign = cp.HmacSHA256(hash, process.env.ESEWA_SECRET);
-    const signature = cp.enc.Base64.stringify(sign);
-    if (!signature) {
-      throw new BadRequestException("Couldnot create signature");
+    if (!data.senderID || !data.organizationId || !data.planId) {
+      throw new BadRequestException("An authenticated user, organization, and plan are required.");
+    }
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(data.transactionUUID)) {
+      throw new BadRequestException("A valid frontend-generated transaction UUID is required.");
+    }
+    if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(data.amount) || Number(data.amount) <= 0) {
+      throw new BadRequestException("The selected plan has an invalid payment amount.");
     }
 
-    await this.prisma.payment.create({
+    const productCode = this.config.getOrThrow<string>("ESEWA_PRODUCT_CODE");
+    const receiverID = this.config.getOrThrow<string>("ESEWA_RECEIVER_ID");
+    const secret = this.config.getOrThrow<string>("ESEWA_SECRET");
+    const paymentUrl = this.config.getOrThrow<string>("ESEWA_PAYMENT_URL");
+    new URL(paymentUrl);
+
+    const signedFieldNames = "total_amount,transaction_uuid,product_code";
+    const hash = `total_amount=${data.amount},transaction_uuid=${data.transactionUUID},product_code=${productCode}`;
+    const signature = cp.enc.Base64.stringify(cp.HmacSHA256(hash, secret));
+    if (!signature) {
+      throw new BadRequestException("Unable to create the eSewa payment signature.");
+    }
+
+    const existingPayment = await this.prisma.payment.findUnique({
+      where: { transactionUUID: data.transactionUUID },
+    });
+    if (existingPayment) {
+      throw new ConflictException("This transaction UUID has already been used for a payment attempt.");
+    }
+
+    const payment = await this.prisma.payment.create({
       data: {
-        amount,
+        amount: data.amount,
         productCode,
-        transactionUUID,
-        senderId: senderID,
+        transactionUUID: data.transactionUUID,
+        senderId: data.senderID,
         receiverID,
+        organizationId: data.organizationId,
+        planId: data.planId,
       },
     });
 
-    return success("signature created", signature);
+    return success("eSewa checkout prepared.", {
+      paymentId: payment.id,
+      transactionUUID: payment.transactionUUID,
+      amount: payment.amount,
+      productCode,
+      paymentUrl,
+      fields: {
+        amount: payment.amount,
+        tax_amount: "0",
+        total_amount: payment.amount,
+        transaction_uuid: payment.transactionUUID,
+        product_code: productCode,
+        product_service_charge: "0",
+        product_delivery_charge: "0",
+        success_url: data.successUrl,
+        failure_url: data.failureUrl,
+        signed_field_names: signedFieldNames,
+        signature,
+      },
+    });
   }
 
   async verifyPayment(data: IVerifyPayment) {
-    const { amount, transactionUUID, productCode, transactionId } = data;
-    const query = new URLSearchParams({
-      product_code: productCode,
-      total_amount: String(amount),
-      transaction_uuid: transactionUUID,
+    if (!data.transactionUUID || !data.actorId) {
+      throw new BadRequestException("A transaction and authenticated user are required.");
+    }
+    const payment = await this.prisma.payment.findFirst({
+      where: {
+        transactionUUID: data.transactionUUID,
+        senderId: data.actorId,
+      },
     });
-    const response = await fetch(
-      `https://rc.esewa.com.np/api/epay/transaction/status/?${query}`,
-    );
+    if (!payment) {
+      throw new NotFoundException("Payment was not found for the authenticated user.");
+    }
+    if (payment.status === PStatus.SUCCESS) {
+      return success("Payment already verified.", { payment, provider: null });
+    }
+    if (payment.status === PStatus.FAILED) {
+      throw new BadRequestException("This payment has already failed.");
+    }
 
+    const statusUrl = new URL(this.config.getOrThrow<string>("ESEWA_STATUS_URL"));
+    statusUrl.search = new URLSearchParams({
+      product_code: payment.productCode,
+      total_amount: payment.amount,
+      transaction_uuid: payment.transactionUUID,
+    }).toString();
+    const response = await fetch(statusUrl);
     if (!response.ok) {
       throw new BadGatewayException(
         `eSewa verification request failed (${response.status}).`,
@@ -60,31 +125,39 @@ export class AppService {
       [key: string]: unknown;
     };
     const status = result.status?.trim().toLowerCase();
-
     if (status === "complete") {
-      await this.prisma.payment.update({
-        where: {
-          id: transactionId,
-        },
-        data: {
-          status: PStatus.SUCCESS,
-        },
+      const verifiedPayment = await this.prisma.payment.update({
+        where: { id: payment.id },
+        data: { status: PStatus.SUCCESS },
       });
-
-      return success("Verified", result);
-    } else {
-      await this.prisma.payment.update({
-        where: {
-          id: transactionId,
-        },
-        data: {
-          status: PStatus.FAILED,
-        },
-      });
-
-      throw new BadRequestException(
-        `Payment is not complete (eSewa status: ${result.status ?? "unknown"}).`,
-      );
+      return success("Payment verified.", { payment: verifiedPayment, provider: result });
     }
+
+    const terminalFailure = ["failed", "cancelled", "canceled", "not found", "not_found"];
+    const failed = terminalFailure.includes(status ?? "");
+    if (failed) {
+      await this.prisma.payment.updateMany({
+        where: { id: payment.id, status: PStatus.PENDING },
+        data: { status: PStatus.FAILED },
+      });
+    }
+    const refreshedPayment = failed
+      ? await this.prisma.payment.findUnique({ where: { id: payment.id } })
+      : payment;
+    return success(failed ? "Payment failed." : "Payment is awaiting eSewa confirmation.", {
+      payment: refreshedPayment,
+      provider: result,
+    });
+  }
+
+  async getPaymentHistory(organizationId: string) {
+    if (!organizationId) {
+      throw new BadRequestException("An organization is required.");
+    }
+    const payments = await this.prisma.payment.findMany({
+      where: { organizationId },
+      orderBy: { createdAt: "desc" },
+    });
+    return success("Organization payment history retrieved.", payments);
   }
 }

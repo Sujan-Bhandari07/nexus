@@ -8,6 +8,12 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
 import{MicroserviceOptions,Transport} from "@nestjs/microservices"
 import {ServiceExceptionFilter} from "@nexus/filters"
+import dotenv from "dotenv"
+import { join } from "path"
+import { requireEnvironmentVariable } from "@nexus/shared"
+
+dotenv.config({ path: join(process.cwd(), "apps/api/organization/.env") });
+dotenv.config({ path: join(process.cwd(), ".env") });
 
 async function bootstrap() {
   process.title="Organization service"
@@ -16,8 +22,8 @@ async function bootstrap() {
     {
       transport: Transport.RMQ,
       options: {
-        urls: [process.env.RABBITMQ_URL],
-        queue: process.env.ORGANIZATION_QUEUE ,
+        urls: [requireEnvironmentVariable("RABBITMQ_URL", "Organization")],
+        queue: requireEnvironmentVariable("ORGANIZATION_QUEUE", "Organization"),
         queueOptions: {
           durable: true,
         },

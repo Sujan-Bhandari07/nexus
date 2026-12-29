@@ -21,7 +21,9 @@ export class AppController {
   }
 
    @MessagePattern("getAllProjectByOrganization")
-   getAllProjectByOrganization(data:GetAllProjectByOrganizationDto){
+   getAllProjectByOrganization(
+    data: GetAllProjectByOrganizationDto & { actorId: string },
+  ) {
     return this.projectService.getAllProjectByOrganization(data)
 
   }
@@ -34,9 +36,33 @@ export class AppController {
   
 
   @MessagePattern("getProjectMembers")
-   getProjectMembers(data:GetProjectMembersDto){
+  getProjectMembers(data:GetProjectMembersDto & { actorId: string }){
     return this.projectService.getProjectMembers(data)
 
+  }
+  @MessagePattern("deleteProject")
+  deleteProject(data: { projectId: string; actorId: string }) {
+    return this.projectService.deleteProject(data);
+  }
+
+  @MessagePattern("addProjectMember")
+  addProjectMember(data: { projectId: string; actorId: string; memberId: string; role?: string }) {
+    return this.projectService.addProjectMember(data);
+  }
+
+  @MessagePattern("addProjectMembers")
+  addProjectMembers(data: { projectId: string; actorId: string; members: Array<{ memberId: string; role?: string }> }) {
+    return this.projectService.addProjectMembers(data);
+  }
+
+  @MessagePattern("updateProjectMemberRole")
+  updateProjectMemberRole(data: { projectId: string; actorId: string; memberId: string; role: string }) {
+    return this.projectService.updateProjectMemberRole(data);
+  }
+
+  @MessagePattern("removeProjectMember")
+  removeProjectMember(data: { projectId: string; actorId: string; memberId: string }) {
+    return this.projectService.removeProjectMember(data);
   }
   
 

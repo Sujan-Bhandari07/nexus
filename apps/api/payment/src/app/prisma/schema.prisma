@@ -25,9 +25,13 @@ model Payment {
   senderId        String
   receiverID      String
   amount          String
-  transactionUUID String 
+  transactionUUID String   @unique
   productCode     String
+  organizationId  String?
+  planId          String?
   status          Status   @default(PENDING)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+
+  @@index([organizationId, createdAt])
 }

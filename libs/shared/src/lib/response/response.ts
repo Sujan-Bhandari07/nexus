@@ -1,5 +1,5 @@
 export const success = (message: string, payload?: any) => {
-  if (!payload) {
+  if (payload === undefined) {
     return {
       success: true,
       message,
