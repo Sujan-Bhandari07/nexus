@@ -7,8 +7,13 @@ export class AppController {
   constructor(private readonly appService: AppService) {}
 
   @MessagePattern("ai.chat")
-  chat(@Payload() data: { userId: string; message: string; conversationId?: string; organizationId?: string; projectId?: string }) {
+  chat(@Payload() data: { userId: string; message: string; conversationId?: string; organizationId?: string; projectId?: string; allowedProjectIds?: string[]; authorizedContext?: Record<string, unknown> }) {
     return this.appService.chat(data);
+  }
+
+  @MessagePattern("ai.chat.stream")
+  streamChat(@Payload() data: { userId: string; message: string; conversationId?: string; organizationId?: string; projectId?: string; allowedProjectIds?: string[]; authorizedContext?: Record<string, unknown> }) {
+    return this.appService.streamChat(data);
   }
 
   @MessagePattern("ai.conversation.list")
@@ -32,7 +37,7 @@ export class AppController {
   }
 
   @MessagePattern("ai.rag.search")
-  ragSearch(@Payload() data: { userId: string; query: string; organizationId?: string; projectId?: string }) {
+  ragSearch(@Payload() data: { userId: string; query: string; organizationId?: string; projectId?: string; allowedProjectIds?: string[] }) {
     return this.appService.ragSearch(data);
   }
 

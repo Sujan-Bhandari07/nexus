@@ -3,15 +3,17 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { Plus, Search } from "lucide-react";
+import { LoaderCircle, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { graphqlRequest, unwrapGraphQL } from "../../../lib/graphql";
 import type { Project } from "../../../lib/types";
 import { useOrganizationContext } from "../../../components/organization-context";
+import { ProjectListSkeleton } from "../../../components/skeletons";
 
 export default function ProjectsPage() {
   const [dialog, setDialog] = useState(false);
   const [search, setSearch] = useState("");
+  const [creating, setCreating] = useState(false);
   const { selectedOrganization: organization } = useOrganizationContext();
   const projects = useQuery({
     queryKey: ["projects", organization?.id],
@@ -26,8 +28,10 @@ export default function ProjectsPage() {
 
   async function createProject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (creating) return;
     if (!organization) return toast.error("Create or select an organization first");
     const form = new FormData(event.currentTarget);
+    setCreating(true);
     try {
       await graphqlRequest("mutation CreateProject($input: JSON!) { createProject(input: $input) }", { input: {
         projectName: form.get("projectName"), description: form.get("description"),
@@ -40,14 +44,16 @@ export default function ProjectsPage() {
     } catch (error: unknown) {
       const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message;
       toast.error(message || "Unable to create project");
+    } finally {
+      setCreating(false);
     }
   }
 
   return (
     <>
-      <div className="page-heading"><div><h1>Projects</h1><p>Plan and track work across your workspace.</p></div><button className="button button-primary" onClick={() => setDialog(true)}><Plus />New project</button></div>
+      <div className="page-heading"><div><h1>Projects</h1><p>Plan and track work across your workspace.</p></div><button className="button button-primary" disabled={!organization} onClick={() => setDialog(true)} title={!organization ? "Choose an organization first" : undefined}><Plus />New project</button></div>
       <div className="toolbar"><div className="search"><Search /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search projects" /></div></div>
-      {projects.isLoading ? <div className="empty">Loading projects...</div> : visible?.length ? (
+      {projects.isLoading ? <ProjectListSkeleton /> : projects.isError ? <div className="empty"><div><strong>Projects could not be loaded</strong><button type="button" className="button button-secondary" onClick={() => void projects.refetch()}>Try again</button></div></div> : visible?.length ? (
         <div className="project-grid">{visible.map((project) => (
           <Link className="card project-card" href={`/projects/${project.id}`} key={project.id}>
             <div style={{ display:"flex", justifyContent:"space-between" }}><span className={`badge ${project.status === "COMPLETED" ? "green" : ""}`}>{project.status}</span><span className="badge">{project.priority}</span></div>
@@ -56,7 +62,7 @@ export default function ProjectsPage() {
             <div className="project-meta"><span>Deadline</span><b>{new Date(project.deadLine).toLocaleString(undefined, { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" })}</b></div>
           </Link>
         ))}</div>
-      ) : <div className="empty"><div><strong>No projects found</strong>{organization ? "Create a project to get started." : "Select or create an organization first."}</div></div>}
+      ) : <div className="empty"><div><strong>{search ? "No matching projects" : "No projects yet"}</strong>{search ? "Try a different project name." : organization ? "Create a project to get started." : "Select or create an organization first."}{!organization && <div style={{ marginTop: 12 }}><Link className="button button-secondary" href="/organization/new">Create an organization</Link></div>}</div></div>}
 
       {dialog && (
         <div className="overlay" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setDialog(false)}>
@@ -71,7 +77,7 @@ export default function ProjectsPage() {
                 <div className="field"><label htmlFor="priority">Priority</label><select className="select" id="priority" name="priority" defaultValue="MEDIUM"><option>LOW</option><option>MEDIUM</option><option>HIGH</option></select></div>
               </div>
             </div>
-            <div className="dialog-footer"><button type="button" className="button" onClick={() => setDialog(false)}>Cancel</button><button className="button button-primary">Create project</button></div>
+            <div className="dialog-footer"><button type="button" className="button" disabled={creating} onClick={() => setDialog(false)}>Cancel</button><button className="button button-primary" disabled={creating}>{creating && <LoaderCircle className="inline-spinner" size={15} />}{creating ? "Creating project…" : "Create project"}</button></div>
           </form>
         </div>
       )}

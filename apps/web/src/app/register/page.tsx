@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { LoaderCircle } from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { api } from "../../lib/api";
@@ -19,6 +20,7 @@ export default function RegisterPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (loading) return;
     setLoading(true);
     const form = new FormData(event.currentTarget);
     try {
@@ -50,7 +52,7 @@ export default function RegisterPage() {
             <div className="field"><label htmlFor="fullName">Full name</label><input className="input" id="fullName" name="fullName" required autoComplete="name" /></div>
             <div className="field"><label htmlFor="email">Email address</label><input className="input" id="email" name="email" type="email" required autoComplete="email" /></div>
             <div className="field"><label htmlFor="password">Password</label><input className="input" id="password" name="password" type="password" required minLength={8} autoComplete="new-password" /></div>
-            <button className="button button-primary" disabled={loading}>{loading ? "Creating account..." : "Create account"}</button>
+            <button className="button button-primary" style={{ minWidth: 160 }} disabled={loading}>{loading && <LoaderCircle className="inline-spinner" size={15} />}{loading ? "Creating account…" : "Create account"}</button>
           </form>
           <div className="auth-footer">Already have an account? <Link href={`/login?returnTo=${encodeURIComponent(returnTo)}`}>Sign in</Link></div>
         </div>

@@ -8,10 +8,11 @@ import { AiConversation, AiConversationSchema } from './schemas/ai-conversation.
 import { AiMessage, AiMessageSchema } from './schemas/ai-message.schema';
 import { AiDocument, AiDocumentSchema } from './schemas/ai-document.schema';
 import { RedisModule } from '@nexus/redis';
+import { join } from "path";
 
 @Module({
   imports: [
-    ConfigModule.forRoot({isGlobal:true}),
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: [join(process.cwd(), "apps/api/ai/.env"), join(process.cwd(), ".env")] }),
     DbModule.forRoot(process.env.MONGO_URI),
     DbModule.forFeature([
       { name: AiConversation.name, schema: AiConversationSchema },

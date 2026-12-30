@@ -5,7 +5,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Building2, ImagePlus } from "lucide-react";
+import { ArrowLeft, Building2, ImagePlus, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useOrganizationContext } from "../../../../components/organization-context";
 import { api, getApiErrorMessage, type ApiResponse } from "../../../../lib/api";
@@ -21,6 +21,7 @@ export default function NewOrganizationPage() {
   const [logo, setLogo] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
@@ -35,6 +36,7 @@ export default function NewOrganizationPage() {
 
   function chooseLogo(file: File | undefined) {
     setErrorMessage("");
+    setUploadProgress(0);
     if (!file) {
       setLogo(null);
       return;
@@ -75,7 +77,7 @@ export default function NewOrganizationPage() {
       const { data } = await api.post<ApiResponse<Organization>>(
         "/organization/createOrganization",
         payload,
-        { timeout: 60000 },
+        { timeout: 60000, onUploadProgress: (event) => { if (event.total) setUploadProgress(Math.round((event.loaded / event.total) * 100)); } },
       );
       if (!data.success || !data.data?.id) {
         throw new Error(
@@ -177,7 +179,8 @@ export default function NewOrganizationPage() {
           {errorMessage && <p className={styles.error} role="alert">{errorMessage}</p>}
           <div className={styles.formActions}>
             <button className={styles.primary} disabled={submitting} type="submit">
-              {submitting ? "Creating…" : "Create organization"}
+              {submitting && <LoaderCircle className="inline-spinner" size={15} />}
+              {submitting ? uploadProgress < 100 ? `Uploading… ${uploadProgress}%` : "Creating organization…" : "Create organization"}
             </button>
             <Link className={styles.secondary} href="/organization">Cancel</Link>
           </div>

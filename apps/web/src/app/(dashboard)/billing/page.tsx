@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useOrganizationContext } from "../../../components/organization-context";
 import { fetchOrganizationSubscription } from "../../../lib/billing";
 import { getApiErrorMessage } from "../../../lib/api";
+import { Skeleton } from "../../../components/skeletons";
 
 export default function BillingPage() {
   const { selectedOrganization } = useOrganizationContext();
@@ -65,7 +66,7 @@ export default function BillingPage() {
           {!selectedOrganization ? (
             <div className="empty"><div><strong>Select an organization</strong>Choose a workspace to view its subscription.</div></div>
           ) : subscription.isLoading ? (
-            <div className="empty">Loading subscription...</div>
+            <div className="billing-summary" role="status" aria-label="Loading subscription"><Skeleton className="skeleton-heading" /><Skeleton className="skeleton-value" /><Skeleton className="skeleton-caption" /></div>
           ) : subscription.isError ? (
             <p className="form-error" role="alert">{getApiErrorMessage(subscription.error, "Subscription could not be loaded.")}</p>
           ) : !subscriptionData ? (
@@ -97,7 +98,7 @@ export default function BillingPage() {
                   {seatLimit !== null && ` / ${seatLimit} seats`}
                 </strong>
                 {subscription.isLoading ? (
-                  <span>Loading the included seat limit...</span>
+                  <span className="billing-seat-skeleton" role="status" aria-label="Loading seat limit"><Skeleton className="skeleton-heading" /><Skeleton className="skeleton-caption" /></span>
                 ) : subscription.isError ? (
                   <span>Seat availability cannot be shown until subscription details load.</span>
                 ) : !subscriptionData ? (

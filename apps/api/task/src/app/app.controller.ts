@@ -19,6 +19,11 @@ export class AppController {
     return this.taskService.createTask(data);
   }
 
+  @MessagePattern("task.admin.count")
+  platformTaskCount(@Payload() data: { actorId: string }) {
+    return this.taskService.getPlatformTaskCount(data.actorId);
+  }
+
   @MessagePattern("assignTask")
   assignTask(@Payload() data: AssignTaskDto) {
     return this.taskService.assignTask(data);

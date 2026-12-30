@@ -31,8 +31,18 @@ export class AppController {
     );
   }
 
+  @MessagePattern("organization.admin.overview")
+  platformOverview(@Payload() data: { actorId: string }) {
+    return this.organizationService.getPlatformOverview(data.actorId);
+  }
+
+  @MessagePattern("organization.admin.list")
+  platformOrganizations(@Payload() data: { actorId: string; query?: string; status?: string; page?: number; limit?: number }) {
+    return this.organizationService.getPlatformOrganizations(data);
+  }
+
    @MessagePattern("toggleSuspendOrganization")
-  toggleSuspendOrganization(@Payload() data: ToggleSuspendOrganizationByIdDto) {
+  toggleSuspendOrganization(@Payload() data: ToggleSuspendOrganizationByIdDto & { actorId: string }) {
     return this.organizationService.toggleSuspendOrganization(data);
   }
 

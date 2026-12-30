@@ -8,6 +8,7 @@ import { useOrganizationContext } from "../../../../components/organization-cont
 import { createPaymentCheckout, fetchSubscriptionPlans, type PaymentCheckout } from "../../../../lib/billing";
 import { getApiErrorMessage } from "../../../../lib/api";
 import { fetchCurrentProfile } from "../../../../lib/tasks";
+import { Skeleton, TextSkeleton } from "../../../../components/skeletons";
 
 export default function BillingPlansPage() {
   const { selectedOrganization } = useOrganizationContext();
@@ -53,7 +54,7 @@ export default function BillingPlansPage() {
         <p className="muted-copy">Only the organization administrator can start a subscription checkout.</p>
       )}
       {!selectedOrganization && <div className="empty"><div><strong>Select an organization</strong>Choose a workspace before purchasing a subscription.</div></div>}
-      {plans.isLoading && <div className="empty">Loading subscription plans...</div>}
+      {plans.isLoading && <div className="plan-grid" role="status" aria-label="Loading subscription plans">{[0, 1, 2].map((index) => <div className="panel plan-card billing-plan-card" key={index}><Skeleton className="skeleton-heading" /><Skeleton className="skeleton-value" /><TextSkeleton lines={3} /><Skeleton className="skeleton-action" /></div>)}</div>}
       {plans.isError && <p className="form-error" role="alert">{getApiErrorMessage(plans.error, "Subscription plans could not be loaded.")}</p>}
       {!plans.isLoading && !plans.isError && plans.data?.length === 0 && (
         <div className="empty"><div><strong>No active plans</strong>There are no subscription plans available right now.</div></div>

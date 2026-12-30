@@ -18,6 +18,8 @@ import { ChatController } from "./controllers/chat.controller";
 import { AiController } from "./controllers/ai.controller";
 import { ChatGateway } from "./gateways/chat.gateway";
 import { PaymentController } from "./controllers/payment.controller";
+import { SuperAdminGuard } from "./guards/super-admin.guard";
+import { SuperAdminController } from "./controllers/super-admin.controller";
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -156,7 +158,7 @@ import { PaymentController } from "./controllers/payment.controller";
       },
     ]),
   ],
-  controllers: [AuthController,OrganizationController,ProjectController,TaskController,NotificationController,ChatController,AiController,PaymentController],
-  providers: [WorkspaceResolver, JsonScalar, ChatGateway],
+  controllers: [AuthController,OrganizationController,ProjectController,TaskController,NotificationController,ChatController,AiController,PaymentController,SuperAdminController],
+  providers: [WorkspaceResolver, JsonScalar, ChatGateway, SuperAdminGuard],
 })
 export class AppModule {}

@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { api, getApiErrorMessage, type ApiResponse } from "../../lib/api";
 import { fetchCurrentProfile } from "../../lib/tasks";
 import { getSafeReturnTo } from "../../lib/return-to";
 import type { UserProfile } from "../../lib/types";
+import { AuthFormSkeleton } from "../../components/skeletons";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -93,7 +95,7 @@ export default function LoginPage() {
   if (session.isPending || session.isFetching || !returnToReady) {
     return (
       <main className="auth-page">
-        <section className="auth-main"><div className="auth-card">Checking your session...</div></section>
+        <section className="auth-main"><AuthFormSkeleton /></section>
       </main>
     );
   }
@@ -115,7 +117,7 @@ export default function LoginPage() {
             <div className="field"><label htmlFor="email">Email address</label><input className="input" disabled={loading} id="email" name="email" type="email" required autoComplete="email" /></div>
             <div className="field"><label htmlFor="password">Password</label><input className="input" disabled={loading} id="password" name="password" type="password" required autoComplete="current-password" /></div>
             {loginError && <p className="form-error" role="alert">{loginError}</p>}
-            <button className="button button-primary" disabled={loading} type="submit">{loading ? "Signing in..." : "Sign in"}</button>
+            <button className="button button-primary" style={{ minWidth: 132 }} disabled={loading} type="submit">{loading && <LoaderCircle className="inline-spinner" size={15} />}{loading ? "Signing in…" : "Sign in"}</button>
           </form>
           <div className="auth-footer">New to Nexus? <Link href={`/register?returnTo=${encodeURIComponent(returnTo)}`}>Create an account</Link></div>
         </div>

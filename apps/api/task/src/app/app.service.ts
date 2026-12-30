@@ -28,7 +28,14 @@ export class AppService {
     private readonly prisma: PrismaService,
     @Inject("PROJECT_SERVICE") private readonly projectClient: ClientProxy,
     @Inject("NOTIFICATION_SERVICE") private readonly notificationClient: ClientProxy,
+    @Inject("AUTH_SERVICE") private readonly authClient: ClientProxy,
   ) {}
+
+  async getPlatformTaskCount(actorId: string) {
+    const profile = await firstValueFrom(this.authClient.send("getProfile", { id: actorId })) as { data?: { platformRole?: string } };
+    if (profile?.data?.platformRole !== "SUPER_ADMIN") throw new ServiceUnavailableException("Super Admin access is required.");
+    return { count: await this.prisma.task.count() };
+  }
 
   private async getAuthorizedProject(projectId: string, actorId: string) {
     if (!actorId) throw new NotFoundException("Authenticated user is required.");
@@ -100,15 +107,16 @@ export class AppService {
         members: updatedMembers,
       },
     });
-    await Promise.all(newlyAssigned.map((userId) =>
-      firstValueFrom(this.notificationClient.send("notification.create", {
+    newlyAssigned.forEach((userId) => {
+      this.notificationClient.emit("notification.create", {
+        eventId: `task-assigned:${updatedTask.id}:${userId}:${updatedTask.updatedAt.toISOString()}`,
         userId,
         type: "TASK_ASSIGNED",
         title: "You were assigned a task",
         message: isTaskExist.taskTitle,
         data: { taskId: isTaskExist.id, projectId: isTaskExist.projectId },
-      })),
-    ));
+      }).subscribe({ error: () => this.logger.warn(`Unable to publish task assignment notification for ${userId}.`) });
+    });
     for (const recipientUserId of newlyAssigned) {
       this.publishEmail({
         eventId: `task-assigned:${updatedTask.id}:${recipientUserId}:${updatedTask.updatedAt.toISOString()}`,
@@ -171,9 +179,18 @@ export class AppService {
       },
       data: updatedData,
     });
-    if (data.status && data.status !== existingTask.status) {
+    const changedFields = Object.keys(updatedData);
+    if (changedFields.length > 0) {
       for (const recipientUserId of existingTask.members) {
         if (recipientUserId === context.actorId) continue;
+        this.notificationClient.emit("notification.create", {
+          eventId: `task-updated:${updatedTask.id}:${recipientUserId}:${updatedTask.updatedAt.toISOString()}`,
+          userId: recipientUserId,
+          type: data.dueDate && existingTask.dueDate?.toISOString() !== updatedTask.dueDate?.toISOString() ? "TASK_DEADLINE_UPDATED" : "TASK_UPDATED",
+          title: data.dueDate && existingTask.dueDate?.toISOString() !== updatedTask.dueDate?.toISOString() ? "Task deadline updated" : "Task details updated",
+          message: `${updatedTask.taskTitle}: ${changedFields.join(", ")}`,
+          data: { taskId: updatedTask.id, projectId: project.id },
+        }).subscribe({ error: () => this.logger.warn(`Unable to publish task update notification for ${recipientUserId}.`) });
         this.publishEmail({
           eventId: `task-updated:${updatedTask.id}:${updatedTask.updatedAt.toISOString()}:${recipientUserId}`,
           type: "TASK_UPDATED",
@@ -182,7 +199,7 @@ export class AppService {
           data: {
             taskTitle: updatedTask.taskTitle,
             projectName: project.projectName,
-            status: String(updatedTask.status),
+            status: data.dueDate ? `deadline ${updatedTask.dueDate.toLocaleDateString()}` : data.status ? String(updatedTask.status) : changedFields.join(", "),
             taskId: updatedTask.id,
             projectId: project.id,
           },

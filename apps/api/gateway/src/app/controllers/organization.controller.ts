@@ -20,6 +20,7 @@ import { DeleteOrganizationByIdDto, GCreateOrganizationDto,SCreateOrganizationDt
 import { firstValueFrom, TimeoutError, timeout } from "rxjs";
 import { AuthGuard, IAuthReq } from "../guards/auth.guard";
 import { Req, UseGuards } from "@nestjs/common";
+import { SuperAdminGuard } from "../guards/super-admin.guard";
 
 @ApiTags("organization")
 @UseGuards(AuthGuard)
@@ -183,11 +184,13 @@ async getAllOrganization(@Req() req: IAuthReq) {
 @ApiResponse({ status: 200, description: "Organization suspension status updated." })
 @ApiResponse({ status: 404, description: "Organization not found." })
    @Post("toggleSuspendOrganization")
+   @UseGuards(SuperAdminGuard)
   toggleSuspendOrganization(
-    @Body() data:ToggleSuspendOrganizationByIdDto
+    @Body() data:ToggleSuspendOrganizationByIdDto,
+    @Req() req: IAuthReq,
   ) {
     return firstValueFrom(
-      this.organizationClient.send("toggleSuspendOrganization", data),
+      this.organizationClient.send("toggleSuspendOrganization", { ...data, actorId: req.user }),
     );
   }
 

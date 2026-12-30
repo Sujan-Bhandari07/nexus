@@ -25,6 +25,7 @@ import { MediaClient } from "@nexus/medias";
 import { Prisma } from "./generated/prisma/client";
 import { createHash, randomBytes } from "crypto";
 import { ClientProxy } from "@nestjs/microservices";
+import { firstValueFrom } from "rxjs";
 import {
   EmailNotificationEvent,
   publishEmailNotification,
@@ -39,7 +40,56 @@ export class AppService {
     private readonly media: MediaClient,
     @Inject("NOTIFICATION_SERVICE")
     private readonly notificationClient: ClientProxy,
+    @Inject("AUTH_SERVICE") private readonly authClient: ClientProxy,
   ) {}
+
+  private async requirePlatformAdmin(actorId: string) {
+    const response = await firstValueFrom(this.authClient.send("getProfile", { id: actorId }));
+    if (response?.data?.platformRole !== "SUPER_ADMIN") throw new ForbiddenException("Super Admin access is required.");
+  }
+
+  async getPlatformOverview(actorId: string) {
+    await this.requirePlatformAdmin(actorId);
+    const now = new Date();
+    const [organizations, totalOrganizations, activeOrganizations, inactiveOrganizations, totalSubscriptions, activeSubscriptions, expiredSubscriptions, plans, subscriptions, payments, subscriptionRegistrations] = await Promise.all([
+      this.prisma.organization.findMany({ where: { isDeleted: false }, select: { id: true, organizationName: true, organizationEmail: true, admin: true, members: true, isSuspended: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 10 }),
+      this.prisma.organization.count({ where: { isDeleted: false } }),
+      this.prisma.organization.count({ where: { isDeleted: false, isSuspended: false } }),
+      this.prisma.organization.count({ where: { isDeleted: false, isSuspended: true } }),
+      this.prisma.organizationSubscription.count(),
+      this.prisma.organizationSubscription.count({ where: { status: "ACTIVE", currentPeriodEnd: { gt: now } } }),
+      this.prisma.organizationSubscription.count({ where: { OR: [{ status: "EXPIRED" }, { currentPeriodEnd: { lte: now } }] } }),
+      this.prisma.subscriptionPlan.findMany({ select: { id: true, name: true, priceAmount: true, intervalDays: true, active: true, _count: { select: { subscriptions: true } } } }),
+      this.prisma.organizationSubscription.findMany({ include: { plan: true }, orderBy: { updatedAt: "desc" }, take: 10 }),
+      this.prisma.organizationSubscriptionPayment.findMany({ include: { plan: true, organization: { select: { organizationName: true } } }, orderBy: { createdAt: "desc" }, take: 10 }),
+      this.prisma.organizationSubscription.findMany({ where: { createdAt: { gte: new Date(now.getFullYear(), now.getMonth() - 11, 1) } }, select: { createdAt: true } }),
+    ]);
+    const registrationsByMonth = await this.prisma.organization.findMany({ where: { isDeleted: false, createdAt: { gte: new Date(now.getFullYear(), now.getMonth() - 11, 1) } }, select: { createdAt: true } });
+    const subscriptionOrganizations = await this.prisma.organization.findMany({ where: { id: { in: subscriptions.map((item) => item.organizationId) } }, select: { id: true, organizationName: true } });
+    const organizationNames = new Map(subscriptionOrganizations.map((item) => [item.id, item.organizationName]));
+    const registrationTrend = Array.from({ length: 12 }, (_, index) => {
+      const date = new Date(now.getFullYear(), now.getMonth() - 11 + index, 1);
+      return { month: date.toISOString().slice(0, 7), count: registrationsByMonth.filter((item) => item.createdAt.getFullYear() === date.getFullYear() && item.createdAt.getMonth() === date.getMonth()).length };
+    });
+    const subscriptionTrend = Array.from({ length: 12 }, (_, index) => {
+      const date = new Date(now.getFullYear(), now.getMonth() - 11 + index, 1);
+      return { month: date.toISOString().slice(0, 7), count: subscriptionRegistrations.filter((item) => item.createdAt.getFullYear() === date.getFullYear() && item.createdAt.getMonth() === date.getMonth()).length };
+    });
+    const mrr = subscriptions.filter((item) => item.status === "ACTIVE" && item.currentPeriodEnd > now).reduce((sum, item) => sum + Number(item.plan.priceAmount) * 30 / Math.max(1, item.plan.intervalDays), 0);
+    return { totalOrganizations, activeOrganizations, inactiveOrganizations, totalSubscriptions, activeSubscriptions, expiredSubscriptions, mrr: Number(mrr.toFixed(2)), organizations, subscriptions: subscriptions.map((item) => ({ ...item, organization: { organizationName: organizationNames.get(item.organizationId) ?? "Organization" } })), recentPayments: payments, planDistribution: plans.map((plan) => ({ planId: plan.id, planName: plan.name, count: plan._count.subscriptions })), registrationTrend, subscriptionTrend };
+  }
+
+  async getPlatformOrganizations(data: { actorId: string; query?: string; status?: string; page?: number; limit?: number }) {
+    await this.requirePlatformAdmin(data.actorId);
+    const page = Math.max(1, data.page ?? 1);
+    const take = Math.min(100, Math.max(1, data.limit ?? 25));
+    const where = { isDeleted: false, ...(data.status === "active" ? { isSuspended: false } : data.status === "suspended" ? { isSuspended: true } : {}), ...(data.query?.trim() ? { OR: [{ organizationName: { contains: data.query.trim(), mode: "insensitive" as const } }, { organizationEmail: { contains: data.query.trim(), mode: "insensitive" as const } }] } : {}) };
+    const [items, total] = await Promise.all([
+      this.prisma.organization.findMany({ where, select: { id: true, organizationName: true, organizationEmail: true, admin: true, members: true, isSuspended: true, createdAt: true, updatedAt: true }, orderBy: { createdAt: "desc" }, skip: (page - 1) * take, take }),
+      this.prisma.organization.count({ where }),
+    ]);
+    return { items, total, page, limit: take };
+  }
 
   async createOrganization(data: ICreateOrganization) {
     const {
@@ -151,7 +201,8 @@ export class AppService {
     return success("Organizations found.", organizations);
   }
 
-  async toggleSuspendOrganization(data: IToggleSuspendOrganizationById) {
+  async toggleSuspendOrganization(data: IToggleSuspendOrganizationById & { actorId: string }) {
+    await this.requirePlatformAdmin(data.actorId);
     const organization = await this.prisma.organization.update({
       where: {
         id: data.organizationId,
@@ -160,6 +211,7 @@ export class AppService {
         isSuspended: data.value,
       },
     });
+    this.logger.warn(`Super Admin ${data.actorId} set organization ${data.organizationId} isSuspended=${data.value}.`);
     if (!organization) {
       throw new InternalServerErrorException("Something went wrong.");
     }

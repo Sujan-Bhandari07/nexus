@@ -8,6 +8,12 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
 import {MicroserviceOptions,Transport} from "@nestjs/microservices"
 import {ServiceExceptionFilter} from "@nexus/filters"
+import dotenv from "dotenv";
+import { join } from "path";
+import { requireEnvironmentVariable } from "@nexus/shared";
+
+dotenv.config({ path: join(process.cwd(), "apps/api/media/.env") });
+dotenv.config({ path: join(process.cwd(), ".env") });
 
 async function bootstrap() {
   process.title="Media service"
@@ -16,8 +22,8 @@ async function bootstrap() {
     {
       transport: Transport.RMQ,
       options: {
-        urls: [process.env.RABBITMQ_URL],
-        queue: process.env.MEDIA_QUEUE ,
+        urls: [requireEnvironmentVariable("RABBITMQ_URL", "Media")],
+        queue: requireEnvironmentVariable("MEDIA_QUEUE", "Media"),
         queueOptions: {
           durable: true,
         },

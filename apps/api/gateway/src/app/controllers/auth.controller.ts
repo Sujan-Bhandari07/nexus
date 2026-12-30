@@ -31,6 +31,7 @@ import {
 import { Response } from "express";
 import { firstValueFrom } from "rxjs";
 import { AuthGuard, IAuthReq } from "../guards/auth.guard";
+import { SuperAdminGuard } from "../guards/super-admin.guard";
 
 const authCookieOptions = {
   httpOnly: true,
@@ -45,6 +46,19 @@ export class AuthController {
   constructor(
     @Inject("AUTH_SERVICE") private readonly authClient: ClientProxy,
   ) {}
+
+  @Post("super-admin/login")
+  async superAdminLogin(@Body() data: ManualLoginDto, @Res({ passthrough: true }) res: Response) {
+    const response = await firstValueFrom(this.authClient.send("superAdminLogin", data));
+    res.cookie("token", response.token, authCookieOptions);
+    return { success: true, message: "Super Admin login successful.", data: response.payload };
+  }
+
+  @Get("super-admin/me")
+  @UseGuards(AuthGuard, SuperAdminGuard)
+  async superAdminProfile(@Req() req: IAuthReq) {
+    return firstValueFrom(this.authClient.send("getProfile", { id: req.user }));
+  }
 
   @Post("loginWithGoogle")
   @ApiOperation({

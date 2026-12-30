@@ -16,9 +16,9 @@ export class AppController {
     return this.emailService.handleEmail(data);
   }
 
-  @MessagePattern("notification.create")
+  @EventPattern("notification.create")
   create(@Payload() data: Record<string, unknown>) {
-    return this.appService.create(data);
+    return this.appService.create(data).then(() => undefined).catch(() => undefined);
   }
 
   @MessagePattern("notification.list")

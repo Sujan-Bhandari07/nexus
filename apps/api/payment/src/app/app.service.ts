@@ -2,6 +2,7 @@ import {
   BadGatewayException,
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
@@ -14,13 +15,35 @@ import {
 } from "@nexus/shared";
 import * as cp from "crypto-js";
 import { PrismaService } from "./prisma/prisma.service";
+import { Inject } from "@nestjs/common";
+import { ClientProxy } from "@nestjs/microservices";
+import { firstValueFrom } from "rxjs";
 
 @Injectable()
 export class AppService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
+    @Inject("AUTH_SERVICE") private readonly authClient: ClientProxy,
   ) {}
+
+  async getPlatformPayments(actorId: string) {
+    const profile = await firstValueFrom(this.authClient.send("getProfile", { id: actorId }));
+    if (profile?.data?.platformRole !== "SUPER_ADMIN") throw new ForbiddenException("Super Admin access is required.");
+    const [items, totals, count, successfulPayments] = await Promise.all([
+      this.prisma.payment.findMany({ select: { id: true, senderId: true, amount: true, transactionUUID: true, organizationId: true, planId: true, status: true, createdAt: true, updatedAt: true }, orderBy: { createdAt: "desc" }, take: 100 }),
+      this.prisma.payment.groupBy({ by: ["status"], _count: { _all: true } }),
+      this.prisma.payment.count(),
+      this.prisma.payment.findMany({ where: { status: PStatus.SUCCESS }, select: { amount: true, createdAt: true } }),
+    ]);
+    const revenue = successfulPayments.reduce((sum, payment) => sum + Number(payment.amount), 0);
+    const now = new Date();
+    const revenueTrend = Array.from({ length: 12 }, (_, index) => {
+      const date = new Date(now.getFullYear(), now.getMonth() - 11 + index, 1);
+      return { month: date.toISOString().slice(0, 7), amount: Number(successfulPayments.filter((payment) => payment.createdAt.getFullYear() === date.getFullYear() && payment.createdAt.getMonth() === date.getMonth()).reduce((sum, payment) => sum + Number(payment.amount), 0).toFixed(2)) };
+    });
+    return { items, count, revenue: Number(revenue.toFixed(2)), revenueTrend, byStatus: totals.map((item) => ({ status: item.status, count: item._count._all })) };
+  }
 
   async generateSignature(data: ICreatePayment) {
     if (!data.senderID || !data.organizationId || !data.planId) {

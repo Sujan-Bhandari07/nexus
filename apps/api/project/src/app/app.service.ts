@@ -211,6 +211,12 @@ return success("Members of a project.",members)
 
   }
 
+  async getPlatformProjectCount(actorId: string) {
+    const profile = await firstValueFrom(this.authClient.send("getProfile", { id: actorId })) as { data?: { platformRole?: string } };
+    if (profile?.data?.platformRole !== "SUPER_ADMIN") throw new ServiceUnavailableException("Super Admin access is required.");
+    return { count: await this.prisma.project.count() };
+  }
+
   private getProjectRole(project: { ownerId: string | null; memberRoles: unknown }, actorId: string): string | null {
     if (project.ownerId === actorId) return "PROJECT_OWNER";
     const roles = (project.memberRoles ?? {}) as Record<string, string>;
@@ -256,6 +262,7 @@ return success("Members of a project.",members)
       data: { members, memberRoles },
     });
     if (!alreadyMember) {
+      this.publishMemberNotification(`project-member-added:${updated.id}:${data.memberId}`, data.memberId, data.actorId, "PROJECT_MEMBER_ADDED", "You were added to a project", updated.projectName, updated.id);
       this.publishEmail({
         eventId: `project-member-added:${updated.id}:${data.memberId}:${updated.updatedAt.toISOString()}`,
         type: "PROJECT_MEMBER_ADDED",
@@ -291,6 +298,7 @@ return success("Members of a project.",members)
     const updated = await this.prisma.project.update({ where: { id: data.projectId }, data: { members, memberRoles } });
     for (const member of requested) {
       if (!project.members.includes(member.memberId)) {
+        this.publishMemberNotification(`project-member-added:${updated.id}:${member.memberId}`, member.memberId, data.actorId, "PROJECT_MEMBER_ADDED", "You were added to a project", updated.projectName, updated.id);
         this.publishEmail({
           eventId: `project-member-added:${updated.id}:${member.memberId}:${updated.updatedAt.toISOString()}`,
           type: "PROJECT_MEMBER_ADDED", recipientUserId: member.memberId, actorUserId: data.actorId,
@@ -313,11 +321,18 @@ return success("Members of a project.",members)
     }
     const memberRoles = { ...((project.memberRoles ?? {}) as Record<string, string>), [data.memberId]: data.role };
     const updated = await this.prisma.project.update({ where: { id: data.projectId }, data: { memberRoles } });
+    if (data.role === "PROJECT_MANAGER" && ((project.memberRoles ?? {}) as Record<string, string>)[data.memberId] !== data.role) {
+      this.publishMemberNotification(`project-manager:${updated.id}:${data.memberId}:${updated.updatedAt.toISOString()}`, data.memberId, data.actorId, "PROJECT_MANAGER_ASSIGNED", "You are now a project manager", updated.projectName, updated.id);
+    }
     return success("Project member role updated.", updated);
   }
 
   private publishEmail(event: EmailNotificationEvent): void {
     publishEmailNotification(this.notificationClient, this.logger, event);
+  }
+
+  private publishMemberNotification(eventId: string, recipientUserId: string, actorUserId: string, type: string, title: string, message: string, projectId: string): void {
+    this.notificationClient.emit("notification.create", { eventId, userId: recipientUserId, type, title, message, data: { projectId, actorUserId } }).subscribe({ error: () => this.logger.warn(`Unable to publish ${type} notification ${eventId}.`) });
   }
 
   async removeProjectMember(data: { projectId: string; actorId: string; memberId: string }) {
@@ -336,6 +351,7 @@ return success("Members of a project.",members)
         memberRoles,
       },
     });
+    if (project.members.includes(data.memberId)) this.publishMemberNotification(`project-member-removed:${updated.id}:${data.memberId}:${updated.updatedAt.toISOString()}`, data.memberId, data.actorId, "PROJECT_MEMBER_REMOVED", "You were removed from a project", project.projectName, updated.id);
     return success("Project member removed.", updated);
   }
 }

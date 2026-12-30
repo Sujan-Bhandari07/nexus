@@ -8,6 +8,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { useOrganizationContext } from "../../../../components/organization-context";
+import { OrganizationDetailSkeleton } from "../../../../components/skeletons";
 import { api, getApiErrorMessage, type ApiResponse } from "../../../../lib/api";
 import { graphqlRequest, unwrapGraphQL } from "../../../../lib/graphql";
 import { fetchOrganizationMembers } from "../../../../lib/tasks";
@@ -174,7 +175,7 @@ export default function OrganizationDetailsPage() {
   }
 
   if (organizationQuery.isPending) {
-    return <main className={styles.page}><div className={styles.loading} role="status">Loading organization…</div></main>;
+    return <main className={styles.page}><OrganizationDetailSkeleton /></main>;
   }
 
   if (organizationQuery.isError || !organization) {

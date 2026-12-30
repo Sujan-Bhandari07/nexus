@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useOrganizationContext } from "../../../../components/organization-context";
 import { fetchPaymentHistory, fetchSubscriptionPlans } from "../../../../lib/billing";
 import { getApiErrorMessage } from "../../../../lib/api";
+import { BillingHistorySkeleton } from "../../../../components/skeletons";
 
 export default function BillingHistoryPage() {
   const { selectedOrganization } = useOrganizationContext();
@@ -30,7 +31,7 @@ export default function BillingHistoryPage() {
         <Link className="button button-secondary" href="/billing">Back to billing</Link>
       </div>
       {!selectedOrganization && <div className="empty"><div><strong>Select an organization</strong>Choose a workspace to view its payment history.</div></div>}
-      {payments.isLoading && <div className="empty">Loading payment history...</div>}
+      {payments.isLoading && <BillingHistorySkeleton rows={4} />}
       {payments.isError && <p className="form-error" role="alert">{getApiErrorMessage(payments.error, "Payment history could not be loaded.")}</p>}
       {!payments.isLoading && !payments.isError && payments.data?.length === 0 && (
         <div className="empty"><div><strong>No payments yet</strong>Completed and pending eSewa transactions will appear here.</div></div>

@@ -1,0 +1,12 @@
+"use client";
+
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { api, getApiErrorMessage } from "../../../../lib/api";
+import { TableSkeleton } from "../../../../components/skeletons";
+type User = { id: string; fullName: string; email: string; platformRole: string; createdAt: string; profilePic: string };
+export default function UsersPage() {
+  const [query, setQuery] = useState(""); const [role, setRole] = useState(""); const [page, setPage] = useState(1);
+  const data = useQuery({ queryKey: ["admin-users", query, role, page], queryFn: async () => (await api.get<{ items: User[]; total: number }>("/super-admin/users", { params: { query, role: role || undefined, page, limit: 25 } })).data });
+  return <><div className="page-heading"><div><h1>Users</h1><p>Platform accounts and access roles.</p></div></div><section className="panel"><div className="admin-toolbar"><input className="input" value={query} onChange={(event) => { setPage(1); setQuery(event.target.value); }} placeholder="Search name or email" aria-label="Search users" /><select className="select" value={role} onChange={(event) => { setPage(1); setRole(event.target.value); }} aria-label="Filter user role"><option value="">All roles</option><option value="USER">User</option><option value="SUPER_ADMIN">Super Admin</option></select></div>{data.isPending ? <TableSkeleton rows={6} columns={4} /> : data.isError ? <div className="empty"><p className="form-error">{getApiErrorMessage(data.error, "Could not load users.")}</p><button className="button" onClick={() => void data.refetch()}>Retry</button></div> : data.data?.items.length ? <><div className="table-wrap"><table className="table"><thead><tr><th>Name</th><th>Email</th><th>Platform role</th><th>Created</th></tr></thead><tbody>{data.data.items.map((user) => <tr key={user.id}><td>{user.fullName}</td><td>{user.email}</td><td>{user.platformRole}</td><td>{new Date(user.createdAt).toLocaleDateString()}</td></tr>)}</tbody></table></div><div className="admin-pagination"><span>{data.data.total} users</span><button className="button button-secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page}</span><button className="button button-secondary" disabled={page * 25 >= data.data.total} onClick={() => setPage(page + 1)}>Next</button></div></> : <div className="empty">No users match this search.</div>}</section></>;
+}

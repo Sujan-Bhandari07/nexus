@@ -20,6 +20,11 @@ export class AppController {
 
   }
 
+  @MessagePattern("project.admin.count")
+  platformProjectCount(data: { actorId: string }) {
+    return this.projectService.getPlatformProjectCount(data.actorId);
+  }
+
    @MessagePattern("getAllProjectByOrganization")
    getAllProjectByOrganization(
     data: GetAllProjectByOrganizationDto & { actorId: string },

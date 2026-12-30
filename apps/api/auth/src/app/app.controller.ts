@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller } from '@nestjs/common';
 import { AppService } from './app.service';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 import { GetMembersDto, GetProfileDto, GoogleLoginDto, ManualLoginDto, ManualSignupDto, UpdateProfileDto } from '@nexus/shared';
@@ -21,6 +21,11 @@ export class AppController {
   ){
     return this.appService.manualLogin(data)
 
+  }
+
+  @MessagePattern("superAdminLogin")
+  superAdminLogin(@Payload() data: ManualLoginDto) {
+    return this.appService.superAdminLogin(data);
   }
 
    @MessagePattern("manualSignUp")
@@ -56,6 +61,16 @@ export class AppController {
   ){
     return this.appService.getMembers(data)
 
+  }
+
+  @MessagePattern("auth.admin.users")
+  adminUsers(@Payload() data: { actorId: string; query?: string; role?: string; page?: number; limit?: number }) {
+    return this.appService.adminUsers(data);
+  }
+
+  @MessagePattern("auth.admin.stats")
+  adminStats(@Payload() data: { actorId: string }) {
+    return this.appService.adminStats(data.actorId);
   }
 
   @MessagePattern("searchUsers")

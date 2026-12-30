@@ -21,4 +21,9 @@ export class AppController {
   getPaymentHistory(data: { organizationId: string }) {
     return this.paymentService.getPaymentHistory(data.organizationId);
   }
+
+  @MessagePattern("payment.admin.list")
+  platformPayments(data: { actorId: string }) {
+    return this.paymentService.getPlatformPayments(data.actorId);
+  }
 }

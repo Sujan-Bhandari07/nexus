@@ -1,5 +1,7 @@
 import {
   ConflictException,
+  ForbiddenException,
+  OnModuleInit,
   Inject,
   Injectable,
   InternalServerErrorException,
@@ -27,9 +29,11 @@ import { PrismaService } from "./prisma/prisma.service";
 import bcrypt from "bcrypt";
 import { defaultProfilePic } from "../static/default.profilepic";
 import { ClientProxy } from "@nestjs/microservices";
+import { ConfigService } from "@nestjs/config";
+import { Prisma } from "./generated/prisma/client";
 
 @Injectable()
-export class AppService {
+export class AppService implements OnModuleInit {
   private readonly logger = new Logger(AppService.name);
 
   constructor(
@@ -37,9 +41,38 @@ export class AppService {
     private readonly media: MediaClient,
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    private readonly config: ConfigService,
     @Inject("NOTIFICATION_SERVICE")
     private readonly notificationClient: ClientProxy,
   ) {}
+
+  async onModuleInit() {
+    const configuredEmail = this.config.get<string>("SUPERADMIN_EMAIL")?.trim().toLowerCase();
+    const configuredPassword = this.config.get<string>("SUPERADMIN_PASSWORD");
+    if (!configuredEmail || !configuredPassword?.trim()) {
+      throw new Error("Super Admin bootstrap requires both SUPERADMIN_EMAIL and SUPERADMIN_PASSWORD in apps/api/auth/.env or the workspace .env.");
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(configuredEmail) || configuredPassword.length < 12) {
+      throw new Error("Super Admin bootstrap credentials are invalid; use a valid email and a password of at least 12 characters.");
+    }
+    const existingAdmin = await this.prisma.auth.findFirst({ where: { platformRole: "SUPER_ADMIN" } });
+    if (existingAdmin) return;
+    const existingAccount = await this.prisma.auth.findUnique({ where: { email: configuredEmail } });
+    if (existingAccount) throw new ConflictException("Configured Super Admin email belongs to an existing regular account; refusing to promote or overwrite it.");
+    const password = await bcrypt.hash(configuredPassword, 12);
+    await this.prisma.auth.create({ data: { fullName: "Super Admin", email: configuredEmail, password, profilePic: defaultProfilePic, platformRole: "SUPER_ADMIN" } });
+    this.logger.log("Initial Super Admin account created from environment configuration.");
+  }
+
+  async superAdminLogin(data: IManualLogin) {
+    const email = data.email.trim().toLowerCase();
+    const user = await this.prisma.auth.findUnique({ where: { email } });
+    if (!user || user.platformRole !== "SUPER_ADMIN" || !user.password || !(await bcrypt.compare(data.password, user.password))) {
+      throw new ForbiddenException("Invalid Super Admin credentials.");
+    }
+    const token = await this.jwtService.signAsync({ id: user.id });
+    return { token, payload: { id: user.id, fullName: user.fullName, email: user.email, profilePic: user.profilePic, platformRole: user.platformRole } };
+  }
 
   async loginWithGoogle(data: IGoogleLogin) {
     const app = getFirebaseApp();
@@ -243,6 +276,42 @@ export class AppService {
 
     return members
 
+  }
+
+  private async requireSuperAdmin(actorId: string) {
+    const actor = await this.prisma.auth.findUnique({ where: { id: actorId }, select: { platformRole: true } });
+    if (actor?.platformRole !== "SUPER_ADMIN") throw new ForbiddenException("Super Admin access is required.");
+  }
+
+  async adminUsers(data: { actorId: string; query?: string; role?: string; page?: number; limit?: number }) {
+    await this.requireSuperAdmin(data.actorId);
+    const page = Math.max(1, data.page ?? 1);
+    const take = Math.min(100, Math.max(1, data.limit ?? 25));
+    const where: Prisma.AuthWhereInput = {
+      ...(data.role === "SUPER_ADMIN" || data.role === "USER" ? { platformRole: data.role } : {}),
+      ...(data.query?.trim() ? { OR: [{ fullName: { contains: data.query.trim(), mode: "insensitive" as const } }, { email: { contains: data.query.trim(), mode: "insensitive" as const } }] } : {}),
+    };
+    const [items, total] = await Promise.all([
+      this.prisma.auth.findMany({ where, select: { id: true, fullName: true, email: true, profilePic: true, platformRole: true, createdAt: true }, orderBy: { createdAt: "desc" }, skip: (page - 1) * take, take }),
+      this.prisma.auth.count({ where }),
+    ]);
+    return { items, total, page, limit: take };
+  }
+
+  async adminStats(actorId: string) {
+    await this.requireSuperAdmin(actorId);
+    const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
+    const [totalUsers, usersThisMonth, recentUsers, registrations] = await Promise.all([
+      this.prisma.auth.count(),
+      this.prisma.auth.count({ where: { createdAt: { gte: monthStart } } }),
+      this.prisma.auth.findMany({ select: { id: true, fullName: true, email: true, platformRole: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 8 }),
+      this.prisma.auth.findMany({ where: { createdAt: { gte: new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1) } }, select: { createdAt: true } }),
+    ]);
+    const userRegistrationTrend = Array.from({ length: 12 }, (_, index) => {
+      const date = new Date(new Date().getFullYear(), new Date().getMonth() - 11 + index, 1);
+      return { month: date.toISOString().slice(0, 7), count: registrations.filter((item) => item.createdAt.getFullYear() === date.getFullYear() && item.createdAt.getMonth() === date.getMonth()).length };
+    });
+    return { totalUsers, usersThisMonth, recentUsers, userRegistrationTrend };
   }
 
   async searchUsers(data: { query: string; limit?: number }) {

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Param, Post, Query, Req, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Get, Inject, Param, Post, Query, Req, UseGuards } from "@nestjs/common";
 import { ClientProxy } from "@nestjs/microservices";
 import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
 import { firstValueFrom } from "rxjs";
@@ -9,11 +9,24 @@ import { AuthGuard, IAuthReq } from "../guards/auth.guard";
 @UseGuards(AuthGuard)
 @Controller("chat")
 export class ChatController {
-  constructor(@Inject("CHAT_SERVICE") private readonly client: ClientProxy) {}
+  constructor(@Inject("CHAT_SERVICE") private readonly client: ClientProxy, @Inject("ORGANIZATION_SERVICE") private readonly organizations: ClientProxy, @Inject("PROJECT_SERVICE") private readonly projects: ClientProxy) {}
 
   @Post("conversations")
-  createConversation(@Req() req: IAuthReq, @Body() body: Record<string, unknown>) {
-    return firstValueFrom(this.client.send("chat.conversation.create", { ...body, ownerId: req.user }));
+  async createConversation(@Req() req: IAuthReq, @Body() body: Record<string, unknown>) {
+    if (body.type === "organization") {
+      const response = await firstValueFrom(this.organizations.send("getOrganizationById", { organizationId: body.organizationId, actorId: req.user }));
+      const organization = response?.data;
+      if (!organization || (organization.admin !== req.user && !organization.members?.includes(req.user))) throw new BadRequestException("Organization membership is required.");
+      return firstValueFrom(this.client.send("chat.conversation.create", { type: "organization", name: body.name, organizationId: body.organizationId, memberIds: [...(organization.members ?? []), organization.admin].filter(Boolean), ownerId: req.user }));
+    }
+    if (body.type === "project") {
+      const response = await firstValueFrom(this.projects.send("getProjectById", { projectId: body.projectId, actorId: req.user }));
+      const project = response?.data;
+      if (!project || (!project.members?.includes(req.user) && project.ownerId !== req.user)) throw new BadRequestException("Project membership is required.");
+      return firstValueFrom(this.client.send("chat.conversation.create", { type: "project", name: body.name ?? project.projectName, projectId: body.projectId, organizationId: project.organization?.organizationId, memberIds: project.members, ownerId: req.user }));
+    }
+    if (body.type === "direct") throw new BadRequestException("Direct conversations are not enabled for this workspace.");
+    throw new BadRequestException("Choose an organization or project conversation.");
   }
 
   @Get("conversations")

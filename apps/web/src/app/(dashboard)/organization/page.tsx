@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Building2, Plus, RefreshCw } from "lucide-react";
 import { useOrganizationContext } from "../../../components/organization-context";
 import styles from "./organization.module.css";
+import { OrganizationListSkeleton } from "../../../components/skeletons";
 
 export default function OrganizationsPage() {
   const {
@@ -30,7 +31,7 @@ export default function OrganizationsPage() {
       </header>
 
       {isLoading ? (
-        <div className={styles.loading} role="status">Loading your organizations…</div>
+        <OrganizationListSkeleton />
       ) : isError ? (
         <div className={styles.emptyState} role="alert">
           <h2>Organizations could not be loaded</h2>

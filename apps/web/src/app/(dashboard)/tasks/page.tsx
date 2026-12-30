@@ -21,6 +21,7 @@ import {
   getProjectRole,
 } from "../../../lib/tasks";
 import type { ProjectMember, Task, TaskStatus } from "../../../lib/types";
+import { TaskListSkeleton } from "../../../components/skeletons";
 
 const taskColumns: Array<{ status: TaskStatus; label: string }> = [
   { status: "PROGRESS", label: "In progress" },
@@ -230,12 +231,12 @@ function TasksContent() {
       </div>
 
       {!selectedOrganization && <div className="empty"><div><strong>Select an organization</strong>Choose a workspace before opening its tasks.</div></div>}
-      {selectedOrganization && projects.isLoading && <div className="empty">Loading projects...</div>}
+      {selectedOrganization && projects.isLoading && <div className="panel"><TaskListSkeleton rows={4} /></div>}
       {projects.isError && <p className="form-error" role="alert">{getApiErrorMessage(projects.error, "Projects could not be loaded.")}</p>}
       {project.isError && <p className="form-error" role="alert">{getApiErrorMessage(project.error, "Project details could not be loaded.")}</p>}
       {members.isError && <p className="form-error" role="alert">{getApiErrorMessage(members.error, "Project members could not be loaded.")}</p>}
       {tasks.isError && <p className="form-error" role="alert">{getApiErrorMessage(tasks.error, "Tasks could not be loaded.")}</p>}
-      {projectId && tasks.isLoading ? <div className="empty">Loading project tasks...</div> : null}
+      {projectId && tasks.isLoading ? <div className="task-board-skeleton" role="status" aria-label="Loading task board">{taskColumns.map((column) => <section className="kanban-column" key={column.status}><header><strong>{column.label}</strong></header><TaskListSkeleton rows={3} /></section>)}</div> : null}
       {projectId && !tasks.isLoading && tasks.data && (
         <div className="kanban">
           {taskColumns

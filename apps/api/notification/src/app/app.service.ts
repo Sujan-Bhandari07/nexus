@@ -14,6 +14,8 @@ export class AppService {
     if (!data.userId || !data.type || !data.title) {
       throw new ForbiddenException("Notification requires userId, type and title.");
     }
+    const eventId = typeof data.eventId === "string" ? data.eventId : undefined;
+    if (eventId) return this.notificationModel.findOneAndUpdate({ eventId }, { $setOnInsert: data }, { upsert: true, new: true });
     return this.notificationModel.create(data);
   }
 

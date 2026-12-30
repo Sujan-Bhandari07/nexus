@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useOrganizationContext } from "../../../components/organization-context";
 import { getApiErrorMessage } from "../../../lib/api";
 import { fetchCurrentProfile, fetchProjectTasks, fetchProjects } from "../../../lib/tasks";
+import { DashboardSkeleton } from "../../../components/skeletons";
 
 export default function DashboardPage() {
   const { selectedOrganization: organization } = useOrganizationContext();
@@ -31,6 +32,10 @@ export default function DashboardPage() {
   const openTaskCount = assignedTasks.filter((task) => task.status !== "DONE").length;
   const loadingAssignedTasks = profile.isLoading || projects.isLoading || taskQueries.some((query) => query.isLoading);
   const taskQueryError = taskQueries.find((query) => query.isError);
+
+  if (profile.isPending || (Boolean(organization?.id) && projects.isPending)) {
+    return <DashboardSkeleton />;
+  }
 
   return (
     <>

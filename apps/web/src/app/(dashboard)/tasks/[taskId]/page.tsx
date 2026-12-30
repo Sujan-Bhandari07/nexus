@@ -23,13 +23,14 @@ import {
   toDateTimeLocal,
 } from "../../../../lib/tasks";
 import type { ProjectMember, Task, TaskStatus } from "../../../../lib/types";
+import { TaskDetailSkeleton } from "../../../../components/skeletons";
 
 const taskStatuses: TaskStatus[] = ["PROGRESS", "REVIEWING", "DONE"];
 const priorities = ["LOW", "MEDIUM", "HIGH"] as const;
 
 export default function TaskDetailPage() {
   return (
-    <Suspense fallback={<div className="empty">Loading task...</div>}>
+    <Suspense fallback={<TaskDetailSkeleton />}>
       <TaskDetailContent />
     </Suspense>
   );
@@ -197,7 +198,7 @@ function TaskDetailContent() {
         )}
       </div>
 
-      {task.isLoading && <div className="empty">Loading task details...</div>}
+      {task.isLoading && <TaskDetailSkeleton />}
       {task.isError && <p className="form-error" role="alert">{getApiErrorMessage(task.error, "Task details could not be loaded.")}</p>}
       {!task.isLoading && !task.isError && !task.data && (
         <div className="empty"><div><strong>Task not found</strong>Open a task from a project board, or choose a project where this task belongs.</div></div>

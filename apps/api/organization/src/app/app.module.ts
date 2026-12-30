@@ -20,6 +20,12 @@ import { ClientsModule, Transport } from "@nestjs/microservices";
          MediaClientModule,
          ClientsModule.registerAsync([
            {
+             name: "AUTH_SERVICE",
+             imports: [ConfigModule],
+             inject: [ConfigService],
+             useFactory: (config: ConfigService) => ({ transport: Transport.RMQ, options: { urls: [config.getOrThrow<string>("RABBITMQ_URL")], queue: config.getOrThrow<string>("AUTH_QUEUE"), queueOptions: { durable: true } } }),
+           },
+           {
              name: "NOTIFICATION_SERVICE",
              imports: [ConfigModule],
              inject: [ConfigService],

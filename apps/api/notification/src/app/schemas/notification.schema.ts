@@ -8,6 +8,9 @@ export class Notification {
   @Prop({ required: true, index: true })
   userId!: string;
 
+  @Prop({ type: String })
+  eventId!: string | null;
+
   @Prop({ required: true, index: true })
   type!: string;
 
@@ -29,3 +32,4 @@ export class Notification {
 
 export const NotificationSchema = SchemaFactory.createForClass(Notification);
 NotificationSchema.index({ userId: 1, readAt: 1, createdAt: -1 });
+NotificationSchema.index({ eventId: 1 }, { unique: true, partialFilterExpression: { eventId: { $type: "string" } } });

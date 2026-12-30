@@ -1,0 +1,12 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { api, getApiErrorMessage } from "../../../../lib/api";
+import { TableSkeleton } from "../../../../components/skeletons";
+type PaymentData = { count: number; revenue: number; byStatus: Array<{ status: string; count: number }>; items: Array<{ id: string; senderId: string; amount: string; transactionUUID: string; organizationId?: string; status: string; createdAt: string }> };
+export default function PaymentsPage() {
+  const query = useQuery({ queryKey: ["admin-payments"], queryFn: async () => (await api.get<PaymentData>("/super-admin/payments")).data });
+  return <><div className="page-heading"><div><h1>Payments</h1><p>Recorded payment attempts and verified revenue.</p></div></div>{query.isPending ? <section className="panel"><TableSkeleton rows={6} columns={5} /></section> : query.isError ? <div className="panel"><p className="form-error">{getApiErrorMessage(query.error, "Could not load payments.")}</p><button className="button" onClick={() => void query.refetch()}>Retry</button></div> : query.data ? <><div className="stats-grid"><Stat title="Payment attempts" value={query.data.count} /><Stat title="Verified revenue" value={money(query.data.revenue)} /><Stat title="Successful" value={query.data.byStatus.find((item) => item.status === "SUCCESS")?.count ?? 0} /><Stat title="Pending" value={query.data.byStatus.find((item) => item.status === "PENDING")?.count ?? 0} /></div><section className="panel"><div className="panel-header"><h2>Recent transactions</h2></div>{query.data.items.length ? <div className="table-wrap"><table className="table"><thead><tr><th>Transaction</th><th>Organization</th><th>Amount</th><th>Status</th><th>Created</th></tr></thead><tbody>{query.data.items.map((payment) => <tr key={payment.id}><td>{payment.transactionUUID}</td><td>{payment.organizationId ?? "—"}</td><td>{money(Number(payment.amount))}</td><td>{payment.status}</td><td>{new Date(payment.createdAt).toLocaleString()}</td></tr>)}</tbody></table></div> : <div className="empty">No payment attempts recorded.</div>}</section></> : null}</>;
+}
+function Stat({ title, value }: { title: string; value: number | string }) { return <article className="card stat-card"><header><span>{title}</span></header><strong>{value}</strong><footer>Payment service</footer></article>; }
+function money(value: number) { return new Intl.NumberFormat(undefined, { style: "currency", currency: "NPR", maximumFractionDigits: 0 }).format(value || 0); }

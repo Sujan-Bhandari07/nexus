@@ -26,6 +26,7 @@ vi.mock("../src/components/organization-context", () => ({
 }));
 
 vi.mock("../src/lib/api", () => ({
+  API_URL: "http://localhost:8000/api",
   api: { get: mocks.get, post: mocks.post },
   getApiErrorMessage: (
     error: { response?: { data?: { message?: string } } },

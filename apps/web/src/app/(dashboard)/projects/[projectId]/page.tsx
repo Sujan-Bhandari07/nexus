@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { graphqlRequest, unwrapGraphQL } from "../../../../lib/graphql";
 import type { Project } from "../../../../lib/types";
+import { ProjectDetailSkeleton } from "../../../../components/skeletons";
 
 export default function ProjectDetailPage() {
   const params = useParams<{ projectId: string }>();
@@ -22,7 +23,7 @@ export default function ProjectDetailPage() {
         <div><h1>{project.data?.projectName || "Project"}</h1><p>{project.data?.description || "Project details"}</p></div>
         {project.data && <Link className="button" href={`/projects/${project.data.id}/settings`}>Project settings</Link>}
       </div>
-      {project.isLoading ? <div className="empty">Loading project...</div> : project.data ? (
+      {project.isLoading ? <ProjectDetailSkeleton /> : project.isError ? <div className="empty"><div><strong>Project could not be loaded</strong><button className="button button-secondary" onClick={() => void project.refetch()}>Try again</button></div></div> : project.data ? (
         <>
           <div className="stats-grid">
             <Stat title="Status" value={project.data.status} /><Stat title="Priority" value={project.data.priority} /><Stat title="Members" value={String(project.data.members?.length || 0)} /><Stat title="Deadline" value={new Date(project.data.deadLine).toLocaleString(undefined, { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" })} />

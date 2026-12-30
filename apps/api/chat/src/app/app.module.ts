@@ -5,10 +5,11 @@ import{ConfigModule} from "@nestjs/config"
 import {DbModule} from "@nexus/db"
 import { Conversation, ConversationSchema } from "./schemas/conversation.schema";
 import { Message, MessageSchema } from "./schemas/message.schema";
+import { join } from "path";
 
 @Module({
   imports: [
-    ConfigModule.forRoot({isGlobal:true})
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: [join(process.cwd(), "apps/api/chat/.env"), join(process.cwd(), ".env")] })
     ,DbModule.forRoot(process.env.MONGO_URI),
     DbModule.forFeature([
       { name: Conversation.name, schema: ConversationSchema },

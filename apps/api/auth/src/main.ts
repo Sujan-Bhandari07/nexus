@@ -8,6 +8,12 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
 import {Transport,MicroserviceOptions} from "@nestjs/microservices"
 import {ServiceExceptionFilter} from "@nexus/filters"
+import dotenv from "dotenv";
+import { join } from "path";
+import { requireEnvironmentVariable } from "@nexus/shared";
+
+dotenv.config({ path: join(process.cwd(), "apps/api/auth/.env") });
+dotenv.config({ path: join(process.cwd(), ".env") });
 
 async function bootstrap() {
   process.title="Auth service"
@@ -16,8 +22,8 @@ async function bootstrap() {
     {
       transport: Transport.RMQ,
       options: {
-        urls: [process.env.RABBITMQ_URL],
-        queue: process.env.AUTH_QUEUE ,
+        urls: [requireEnvironmentVariable("RABBITMQ_URL", "Auth")],
+        queue: requireEnvironmentVariable("AUTH_QUEUE", "Auth"),
         queueOptions: {
           durable: true,
         },
